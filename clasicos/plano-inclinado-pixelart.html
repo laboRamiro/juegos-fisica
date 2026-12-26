@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<!-- © 2026 Profe Ramiro (proferamiro.com.ar). Todos los derechos reservados. Prohibido copiar, modificar o volver a publicar sin permiso. -->
+<meta name="author" content="Profe Ramiro">
+<meta name="copyright" content="© 2026 Profe Ramiro">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>La Rampa de Galileo — Pixel Art</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323:wght@400&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; image-rendering: pixelated; }
+    body {
+      background: #0a0818;
+      color: #fff;
+      font-family: 'VT323', monospace;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 12px;
+    }
+    #game-wrapper { width: 100%; max-width: 1060px; }
+    #header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0 12px 0;
+    }
+    #header h1 {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.9rem;
+      color: #FFD700;
+      text-shadow: 2px 2px 0 #7A3B00, 4px 4px 0 #000;
+    }
+    #round-indicator { font-size: 1.4rem; color: #aaaaaa; }
+    #round-num { color: #FFD700; }
+    #main-area { display: flex; gap: 16px; align-items: flex-start; }
+    #gameCanvas {
+      display: block;
+      border: 4px solid #FFD700;
+      box-shadow: 4px 4px 0 #000, 6px 6px 0 #7A3B00;
+      flex-shrink: 0;
+    }
+    #metrics-panel {
+      background: #0a0818;
+      border: 3px solid #FFD700;
+      box-shadow: 3px 3px 0 #000;
+      padding: 12px;
+      min-width: 200px;
+      flex: 1;
+    }
+    .metric-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 2px solid #222244;
+    }
+    .metric-label { color: #8888cc; font-size: 1.1rem; }
+    .metric-value { color: #fff; font-size: 1.2rem; font-family: 'Press Start 2P', monospace; font-size: 0.65rem; }
+    #result-panel {
+      margin-top: 12px;
+      text-align: center;
+      padding: 10px;
+      background: #120020;
+      border: 2px solid #FFD700;
+    }
+    #result-category {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.8rem;
+      margin-bottom: 8px;
+    }
+    #result-detail { font-size: 1rem; color: #aaaaaa; margin-bottom: 12px; }
+    #btn-next, #btn-restart {
+      background: #FFD700;
+      color: #0a0818;
+      border: none;
+      padding: 8px 16px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.55rem;
+      cursor: pointer;
+      box-shadow: 3px 3px 0 #000;
+    }
+    #btn-next:hover, #btn-restart:hover {
+      transform: translate(1px,1px);
+      box-shadow: 2px 2px 0 #000;
+    }
+    #gameover-panel { margin-top: 12px; text-align: center; padding: 14px; }
+    #gameover-title {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.7rem;
+      color: #FFD700;
+      margin-bottom: 8px;
+      text-shadow: 2px 2px 0 #000;
+    }
+    #controls {
+      display: flex; gap: 20px;
+      align-items: center;
+      padding: 14px 0 4px 0;
+      flex-wrap: wrap;
+    }
+    .slider-group { display: flex; align-items: center; gap: 8px; }
+    .slider-group label { color: #8888cc; font-size: 1.1rem; min-width: 80px; }
+    input[type="range"] {
+      -webkit-appearance: none; width: 160px; height: 8px;
+      background: #222244; outline: none; border: 2px solid #555588;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 16px; height: 16px;
+      background: #FFD700; cursor: pointer;
+      box-shadow: 2px 2px 0 #000;
+    }
+    input[type="range"]:disabled { opacity: 0.4; }
+    .slider-group span { color: #FFD700; min-width: 50px; font-size: 1.3rem; }
+    #btn-release {
+      background: #FFD700;
+      color: #0a0818;
+      border: none;
+      padding: 10px 24px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.7rem;
+      cursor: pointer;
+      box-shadow: 4px 4px 0 #000;
+      letter-spacing: 0.05em;
+    }
+    #btn-release:hover:not(:disabled) { transform: translate(2px,2px); box-shadow: 2px 2px 0 #000; }
+    #btn-release:disabled { opacity: 0.4; }
+  </style>
+</head>
+<body>
+<div id="game-wrapper">
+  <div id="header">
+    <h1>La Rampa de Galileo</h1>
+    <div id="round-indicator">RONDA <span id="round-num">1</span>/5</div>
+  </div>
+  <div id="main-area">
+    <canvas id="gameCanvas" width="800" height="480"></canvas>
+    <div id="metrics-panel">
+      <div class="metric-row">
+        <span class="metric-label">Ángulo θ</span>
+        <span class="metric-value" id="display-theta">45°</span>
+      </div>
+      <div class="metric-row">
+        <span class="metric-label">Altura h</span>
+        <span class="metric-value" id="display-h">1.5m</span>
+      </div>
+      <div class="metric-row">
+        <span class="metric-label">d predicho</span>
+        <span class="metric-value" id="display-d-pred">--</span>
+      </div>
+      <div class="metric-row">
+        <span class="metric-label">Target</span>
+        <span class="metric-value" id="display-target">3.0m</span>
+      </div>
+      <div class="metric-row">
+        <span class="metric-label">Estado</span>
+        <span class="metric-value" id="display-condition">--</span>
+      </div>
+      <div id="result-panel" style="display:none;">
+        <div id="result-category"></div>
+        <div id="result-detail"></div>
+        <button id="btn-next">SIGUIENTE &gt;</button>
+      </div>
+      <div id="gameover-panel" style="display:none;">
+        <div id="gameover-title">COMPLETO!</div>
+        <div id="gameover-detail"></div>
+        <button id="btn-restart">REINICIAR</button>
+      </div>
+    </div>
+  </div>
+  <p style="font-size:1rem;color:#444466;padding:6px 0 2px 0;">
+    Simplificaciones: sin rodadura · μ uniforme · la masa no afecta d (Galileo)
+  </p>
+  <div id="controls">
+    <div class="slider-group">
+      <label for="slider-theta">θ</label>
+      <input type="range" id="slider-theta" min="15" max="70" step="1" value="45">
+      <span id="val-theta">45°</span>
+    </div>
+    <div class="slider-group">
+      <label for="slider-h">h</label>
+      <input type="range" id="slider-h" min="0.5" max="4.0" step="0.1" value="1.5">
+      <span id="val-h">1.5m</span>
+    </div>
+    <button id="btn-release">▶ SOLTAR</button>
+  </div>
+</div>
+<script>const a=t;(function(n,L){const F=t,s=n();while(!![]){try{const X=-parseInt(F(0x12e))/0x1*(parseInt(F(0x197))/0x2)+parseInt(F(0x12f))/0x3+-parseInt(F(0x188))/0x4+-parseInt(F(0x10c))/0x5+-parseInt(F(0x14d))/0x6*(-parseInt(F(0x165))/0x7)+parseInt(F(0x164))/0x8+parseInt(F(0x179))/0x9*(-parseInt(F(0x13e))/0xa);if(X===L)break;else s['push'](s['shift']());}catch(Y){s['push'](s['shift']());}}}(h,0x5ec1e));const CANVAS_W=0x320,CANVAS_H=0x1e0,PX_PER_M=0x50,CRATE_SIZE_PX=0x36,GRAVITY_MS2=0xa,MU_S=0.4,MU_K=0.3,RAMP_FOOT_X=0xdc,FLOOR_Y=0x17c,FIXED_DT=0x1/0x3c,THEME={'bg':a(0x171),'groundFill':'#5C3012',get 'rampFill'(){return this['groundFill'];},'slopeLine':a(0x111),'crateBody':a(0x136),'crateStrap':a(0x111),'crateRivet':a(0x1a8),'forceWeight':a(0x18b),'forceNormal':a(0x13f),'forceFriction':a(0x17b),'targetRing':'#FFD700','targetPulse':a(0x117),'accent':a(0x111),'textPrimary':a(0x166),'textSecondary':'#8888CC','panelBg':a(0x11d),'colorPerfecto':a(0x111),'colorCorto':'#00FFCC','colorPasado':a(0x18b),'colorNoMueve':a(0x17f),'skyTop':a(0x171),'skyBottom':'#1a0840','hillColor':a(0x125),'moonColor':a(0x122)},STATE={'theta_deg':0x2d,'h_m':1.5,'phase':a(0x148),'crateX_m':0x0,'crateY_m':0x0,'vel_ms':0x0,'dist_floor_m':0x0,'roundIdx':0x0,'result':null,'theta_display_deg':0x2d,'dustParticles':[],'t':0x0,'ramp_s_m':0x0,'ramp_L_m':0x0,'ramp_a1':0x0},ROUNDS=[{'target_m':0x3,'tol_m':0.5},{'target_m':4.5,'tol_m':0.4},{'target_m':0x6,'tol_m':0.3},{'target_m':5.5,'tol_m':0.2},{'target_m':0x7,'tol_m':0.1}];function willMove(n){return Math['tan'](n*Math['PI']/0xb4)>MU_S;}function computePreview(n,L){const G=a;if(!willMove(n))return null;const s=n*Math['PI']/0xb4;return L*(Math[G(0x1a0)](s)-MU_K*Math[G(0x1ad)](s))/(MU_K*Math[G(0x1a0)](s));}function updateCratePositionOnRamp(n){const I=a,L=STATE['theta_deg']*Math['PI']/0xb4,s=-STATE['h_m']/Math[I(0x116)](L);STATE['crateX_m']=s+n*Math[I(0x1ad)](L),STATE['crateY_m']=STATE['h_m']-n*Math[I(0x1a0)](L);}function updateCratePositionOnFloor(n){const W=a;STATE[W(0x12c)]=n,STATE[W(0x142)]=0x0;}function initPhysics(){const p=a;if(!willMove(STATE['theta_deg'])){STATE[p(0x11c)]=p(0x148),STATE[p(0x141)]=0x0,STATE[p(0x15e)]=0x0,document[p(0x155)](new CustomEvent(p(0x193)));return;}const n=STATE[p(0x17e)]*Math['PI']/0xb4;STATE['phase']=p(0x10b),STATE['vel_ms']=0x0,STATE[p(0x17c)]=0x0,STATE['ramp_L_m']=STATE['h_m']/Math[p(0x1a0)](n),STATE['ramp_a1']=GRAVITY_MS2*(Math[p(0x1a0)](n)-MU_K*Math[p(0x1ad)](n)),STATE[p(0x15e)]=0x0,updateCratePositionOnRamp(0x0);}function stepPhysics(n){const v=a;if(STATE[v(0x11c)]===v(0x10b))STATE['vel_ms']+=STATE[v(0x147)]*n,STATE[v(0x17c)]+=STATE['vel_ms']*n,updateCratePositionOnRamp(STATE[v(0x17c)]),STATE[v(0x17c)]>=STATE[v(0x198)]&&(STATE[v(0x17c)]=STATE['ramp_L_m'],updateCratePositionOnRamp(STATE[v(0x17c)]),STATE[v(0x11c)]='floor',STATE[v(0x15e)]=0x0);else{if(STATE[v(0x11c)]==='floor'){STATE[v(0x141)]-=MU_K*GRAVITY_MS2*n;if(STATE['vel_ms']<=0x0){STATE['vel_ms']=0x0,STATE[v(0x11c)]='stopped',updateCratePositionOnFloor(STATE['dist_floor_m']);if(typeof spawnDustBurst===v(0x1a3))spawnDustBurst(STATE);document[v(0x155)](new CustomEvent(v(0x193)));return;}STATE['dist_floor_m']+=STATE['vel_ms']*n,updateCratePositionOnFloor(STATE[v(0x15e)]);}}}function worldToCanvas(n,L){return{'px':RAMP_FOOT_X+n*PX_PER_M,'py':FLOOR_Y-L*PX_PER_M};}function snap(n){const K=a;return Math[K(0x121)](n);}function initArtist(){const M=a;window[M(0x10a)]=[];const n=L=>{const H=M;let X=Math[H(0x1a0)](L)*0x2710;return X-Math['floor'](X);};for(let L=0x0;L<0x50;L++){window['PIXEL_STARS']['push']({'x':snap(n(L*3.1)*CANVAS_W),'y':snap(n(L*7.3)*(FLOOR_Y-0x14)),'bright':n(L*1.7)>0.7});}window['MOON']={'x':0x2a8,'y':0x3c,'r':0x12};}function t(n,L){n=n-0x10a;const s=h();let X=s[n];if(t['YXoiEo']===undefined){var Y=function(b){const B='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=';let d='',l='';for(let c=0x0,r,f,U=0x0;f=b['charAt'](U++);~f&&(r=c%0x4?r*0x40+f:f,c++%0x4)?d+=String['fromCharCode'](0xff&r>>(-0x2*c&0x6)):0x0){f=B['indexOf'](f);}for(let g=0x0,N=d['length'];g<N;g++){l+='%'+('00'+d['charCodeAt'](g)['toString'](0x10))['slice'](-0x2);}return decodeURIComponent(l);};t['hlVVxG']=Y,t['lShXaT']={},t['YXoiEo']=!![];}const O=s[0x0];t['MhIkLA']!==O&&(t['lShXaT']={},t['MhIkLA']=O);const w=t['lShXaT'][n];return w===undefined?(X=t['hlVVxG'](X),t['lShXaT'][n]=X):X=w,X;}function drawBackground(n){const u=a;for(let X=0x0;X<FLOOR_Y;X+=0x2){const Y=X/FLOOR_Y,O=Math[u(0x121)](0xa+Y*0x10),w=Math[u(0x121)](0x8+Y*0x4),B=Math['round'](0x18+Y*0x28);n[u(0x11e)]=u(0x159)[u(0x139)](O,',')[u(0x139)](w,',')[u(0x139)](B,')'),n['fillRect'](0x0,X,CANVAS_W,0x2);}n[u(0x11e)]=THEME[u(0x162)];const L=window[u(0x172)];for(let d=-L['r'];d<=L['r'];d++){for(let l=-L['r'];l<=L['r'];l++){l*l+d*d<=L['r']*L['r']&&n[u(0x127)](snap(L['x']+l),snap(L['y']+d),0x1,0x1);}}n[u(0x11e)]=THEME['bg'];for(let c=-L['r'];c<=L['r'];c++){for(let f=-L['r']+0x6;f<=L['r']+0x4;f++){f*f+c*c<=L['r']*L['r']&&n['fillRect'](snap(L['x']+f),snap(L['y']+c),0x1,0x1);}}window[u(0x10a)][u(0x11b)](U=>{const i=u;n[i(0x11e)]=U['bright']?'#FFFFEE':'#888899',n[i(0x127)](U['x'],U['y'],U['bright']?0x2:0x1,U['bright']?0x2:0x1);}),n[u(0x11e)]=THEME['hillColor'];const s=[[0x0,0x154,0xc8,0x50],[0x78,0x15e,0xa0,0x3c],[0x190,0x159,0xdc,0x46],[0x244,0x160,0xb4,0x37],[0x2bc,0x15c,0xc8,0x41]];s['forEach'](([U,N,z,D])=>{for(let V=0x0;V<z;V++){const P=V/z,k=N+D-Math['round'](D*0x4*P*(0x1-P));n['fillRect'](snap(U+V),snap(k),0x1,FLOOR_Y-k);}});}function drawFloor(n){const C=a;n[C(0x11e)]=THEME[C(0x19d)],n[C(0x127)](0x0,FLOOR_Y,CANVAS_W,CANVAS_H-FLOOR_Y);for(let L=0x0;L<CANVAS_W;L+=0x2){for(let s=0x0;s<0x8;s+=0x2){(L+(FLOOR_Y+s))%0x4===0x0&&(n['fillStyle']='#7A4020',n['fillRect'](L,FLOOR_Y+s,0x2,0x2));}}n[C(0x1aa)]='rgba(0,0,0,0.3)',n[C(0x1b4)]=0x1;for(let X=0x0;X<CANVAS_W;X+=0x20){n[C(0x149)](),n['moveTo'](X,FLOOR_Y),n[C(0x16e)](X,CANVAS_H),n[C(0x14e)]();}for(let Y=FLOOR_Y+0x10;Y<CANVAS_H;Y+=0x10){n['beginPath'](),n[C(0x176)](0x0,Y),n['lineTo'](CANVAS_W,Y),n[C(0x14e)]();}}function drawRamp(n,L){const R=a,s=L[R(0x1b1)]*Math['PI']/0xb4,X=L[R(0x177)]*PX_PER_M,Y=RAMP_FOOT_X,O=FLOOR_Y,w=snap(RAMP_FOOT_X-X/Math[R(0x116)](s)),b=snap(FLOOR_Y-X);n[R(0x11e)]=THEME[R(0x19d)],n[R(0x149)](),n[R(0x176)](0x0,FLOOR_Y),n[R(0x16e)](0x0,b),n[R(0x16e)](w,b),n[R(0x16e)](Y,O),n['closePath'](),n['fill'](),n[R(0x10d)](),n[R(0x149)](),n[R(0x176)](0x0,FLOOR_Y),n[R(0x16e)](0x0,b),n[R(0x16e)](w,b),n[R(0x16e)](Y,O),n['closePath'](),n[R(0x16b)]();for(let d=0x0;d<=Y;d+=0x2){for(let l=b;l<=FLOOR_Y+0x8;l+=0x2){(d+l)%0x4===0x0&&(n['fillStyle']='#7A4020',n[R(0x127)](d,l,0x2,0x2));}}n[R(0x194)](),n['strokeStyle']=THEME['slopeLine'],n['lineWidth']=0x3,n[R(0x149)](),n['moveTo'](w,b),n[R(0x16e)](Y,O),n['stroke'](),n['strokeStyle']='#000',n[R(0x1b4)]=0x1,n[R(0x149)](),n[R(0x176)](w+0x1,b+0x1),n[R(0x16e)](Y+0x1,O+0x1),n['stroke'](),n['strokeStyle']=THEME[R(0x1b2)],n['lineWidth']=0x2,n[R(0x149)](),n[R(0x178)](Y,O,0x1c,s-Math['PI'],Math['PI'],!![]),n[R(0x14e)]();const B=s/0x2-Math['PI'];n[R(0x11e)]=THEME[R(0x1b2)],n['font']='13px\x20serif',n['textAlign']=R(0x152),n[R(0x14f)]('θ',Y+0x28*Math[R(0x1ad)](B),O+0x28*Math['sin'](B)),n[R(0x113)]='left';}function h(){const hd=['C3rVCa','i0q0odKZqq','y29Uy2f0','y29Kzq','zgLZCgXHEunVBMq','CM91BMrjzhG','BsdIGjqGCgfZW7mG','mtbkrLLWvxC','iZaWrKzdqW','C3rHCNq','DMvSx21Z','y3jHDgvzx20','zxHWB25LBNrPywXsyw1Wvg9wywX1zuf0vgLTzq','DMfSlxrOzxrH','qxjYB3DeB3DU','y2XVC2vqyxrO','CMfTCf9Hmq','AwrSzq','yMvNAw5qyxrO','C2XPzgvYvgHLDge','C2XPzgvYsa','CMvZDwX0q2f0zwDVCNK','nMz4DhrKvW','C3rYB2TL','zMLSBfrLEhq','C3r5Bgu','yNrUlxjLBgvHC2u','y2vUDgvY','BsdIGjqGru4GruWGqKXbtKnpiq','ohb4icjqCMvZCYbtDgfYDcaYuciSig1VBM9ZCgfJzq','zgLZCgf0y2HfDMvUDa','DMfSDwu','zhvZDfbHCNrPy2XLCW','Dg9gAxHLza','CMDIka','zgLZCgXHEuG','iZnbmueWma','zgLZCgXHEurqCMvK','A2v5zg93BG','zgLZDf9MBg9VCL9T','zgLZCgXHEq','z2fTzunHBNzHCW','y29SB3jqyxnHzg8','Bw9VBKnVBg9Y','zgLZCgXHEs1JB25KAxrPB24','ndyYmZe4ner5teLSzG','mte4mJCZnfHMD0HruG','i0zgrKzgrG','CgfZywrV','BM9Uzq','DhLWzq','C2v0vMfSDwvbDfrPBwu','y2XPCa','DgfYz2v0x20','BgvUz3rO','BgLUzvrV','uevsrKvdve8H','zM9Yy2vxzwLNAhq','iZbHmdGXoa','tu9ptG','y3jLyxrLr2fPBG','zM9UDa','z2fTzw92zxiTzgv0ywLS','Bw92zvrV','Af9T','yxjJ','mJCYotC5Be5hCNL2','CMDIysGYntuSmJe1ldaSmc4XocK','i0zgnJzgrG','CMfTCf9Zx20','CgvYzMvJDg8','DgHLDgfFzgvN','iZG4odG4oa','C3f1yxjL','zgLZCgXHEs1O','z2fTzw92zxjezxrHAwW','y29SB3jqzxjMzwn0BW','Aw5WDxq','A2v5','CMvSB2fK','BgLUzwfYuMfTCfrVvMfSDwvbDfrPBwu','ndq2ndrIzMrxwxC','C3rYB2TLuMvJDa','z2v0rwXLBwvUDej5swq','i0zgndq0na','z2fTzw92zxiTCgfUzwW','yMXVy2S','y29SB3i','Dgv4DenVBNrLBNq','zNjLCxvLBMn5','zM9Yy2vgCMLJDgLVBG','ueftqurp','y3jHDguTC3rVChbLza','CMvZDg9Yzq','y2XPy2S','y29UBMvJDa','nM5qsu1otW','CMfTCf9mx20','Bwf4','ChjLDMvUDerLzMf1Bhq','D2vIA2L0qxvKAw9dB250zxH0','DMfSvgHLDge','z3jVDw5KrMLSBa','iZaWma','yNrUtMv4Da','C2LU','ywrKrxzLBNrmAxn0zw5LCG','BgLMzq','zNvUy3rPB24','mtbWEcaIuhjLC3mGu3rHCNqGmLaIlcbTB25VC3bHy2u','Dg9Sx20','zgLZCgXHEs10yxjNzxq','CM91BMroDw0','i0zgrKy5oq','zgLZCgXHEvrHCMDLDa','C3rYB2TLu3r5Bgu','zMXVB3i','zgLZCgXHEs1KlxbYzwq','y29Z','yNrUuMvSzwfZzq','B25SB2fK','yNrUuMvZDgfYDa','DgHLDgfFzgLZCgXHEv9KzwC','ywnJzw50','CMvZDwX0','BgLUzvDPzhrO','C3rVChbLza','y3jHDguTCMvSzwfZzwq','y29YDg8','ueLyruXFu1rbuLm','CMfTCa','mZu1mZuYnvnYsgz6wa','C2f2zq','BsdcSq','z2fTzw92zxjqyw5LBa','CMvZDwX0ugfUzwW','i0zgrdCWma','z2fPBG','Dgv4DefSAwDU','CMvZDwX0rgv0ywLS','i0zgnJy0na','DgfU','CMDIysGYntuSmJe1ldaSmc4YnsK','CM91BMqTBNvT','y29SB3jdB3j0BW','zMLSBa','zM9YrwfJAa','CgHHC2u','CMDIysGWldaSmcWWlJG1kq','zMLSBfn0EwXL','DMfSlwG','C2XPzgvYlwG','CM91BMq','i0zgrKzdqW','y29SB3joB011zxzL','y3jLyxrLt3nJAwXSyxrVCG','iZjHmti0na','tK8Gu0uGtvvfvKu','zMLSBfjLy3q','CM90yxrL','zgLZywjSzwq','CMfUzg9T','DhjHBNnSyxrL','y3jHDgvyx20','CM91BMqTBMv4Da','ndiYmdzztNP5CgW','mtu2mdi0m1fTB25JyW','z2XVyMfSqwXWAge','zgvZDgLUyxrPB24','BwLU','zM9Yy2voB3jTywW','y3vYCMvUDfrPBwu','y2XLyxjszwn0','i0eWntiYra'];h=function(){return hd;};return h();}function drawTarget(n,L){const Z=a,s=ROUNDS[L[Z(0x13c)]],X=snap(RAMP_FOOT_X+s[Z(0x16c)]*PX_PER_M),Y=FLOOR_Y,O=Math[Z(0x121)](s[Z(0x1a5)]*PX_PER_M);for(let b=X-O;b<X+O;b+=0x2){for(let B=FLOOR_Y;B<CANVAS_H;B+=0x2){(b+B)%0x4===0x0&&(n[Z(0x11e)]=Z(0x17a),n[Z(0x127)](b,B,0x2,0x2));}}const w=Math[Z(0x121)]((Math['sin'](L['t']*Math['PI']*0x2)+0x1)*0x5);n['strokeStyle']=THEME['targetRing'],n[Z(0x1b4)]=0x2;for(let d=0xa+w;d<=0xe+w;d+=0x2){n[Z(0x149)](),n[Z(0x178)](X,Y,d,Math['PI'],Math['PI']*0x2),n[Z(0x14e)]();}n[Z(0x11e)]=THEME[Z(0x1b2)],n[Z(0x127)](X-0x3,Y-0x3,0x6,0x6),n['fillStyle']='#FFFFFF',n[Z(0x127)](X-0x1,Y-0x2a,0x2,0x2a),n[Z(0x11e)]='#FF2200',n[Z(0x127)](X+0x1,Y-0x2a,0xe,0x8),n[Z(0x11e)]=Z(0x115),n['fillRect'](X+0x1,Y-0x28,0xc,0x4),n['fillStyle']=THEME[Z(0x1b2)],n[Z(0x174)]=Z(0x1a4),n[Z(0x113)]=Z(0x152),n[Z(0x14f)](s['target_m'][Z(0x158)](0x1)+'m',X,Y-0x32),n[Z(0x113)]='left';}function drawCrate(n,L,s,X){const o=a,Y=0x2,O=Math[o(0x121)](X/0x2),w=Math['round'](s-X),b=Math['round'](L-O);n['fillStyle']='#8B4513',n['fillRect'](b,w,X,X),n['fillStyle']='#A0632A',n[o(0x127)](b,w,X,Y*0x2),n['fillStyle']='#5C2800',n[o(0x127)](b,w+X-Y*0x2,X,Y*0x2),n['fillStyle']=o(0x111),n[o(0x1b4)]=Y;for(let B=0x0;B<X;B+=Y){const d=b+Math[o(0x121)](B*X/X/Y)*Y,l=w+B;if(d>=b&&d<b+X)n[o(0x127)](d,l,Y,Y);}for(let c=0x0;c<X;c+=Y){const r=b+X-Math['round'](c)-Y,f=w+c;if(r>=b&&r<b+X)n[o(0x127)](r,f,Y,Y);}n['fillStyle']=o(0x15b),n['fillRect'](b,w+Math['round'](X/0x3),X,Y),n[o(0x127)](b,w+Math['round'](X*0x2/0x3),X,Y),n['strokeStyle']=o(0x19e),n[o(0x1b4)]=Y,n[o(0x189)](b+0x1,w+0x1,X-0x2,X-0x2),n[o(0x11e)]='#FFFF99',[[b+0x2,w+0x2],[b+X-0x4,w+0x2],[b+0x2,w+X-0x4],[b+X-0x4,w+X-0x4]][o(0x11b)](([U,g])=>{n['fillRect'](U,g,0x3,0x3);});}function drawCrateInScene(n,L){const A=a,s=worldToCanvas(L['crateX_m'],L[A(0x142)]),X=L['theta_deg']*Math['PI']/0xb4;L['phase']===A(0x10b)||L[A(0x11c)]===A(0x148)?(n[A(0x10d)](),n[A(0x12b)](snap(s['px']),snap(s['py'])),n[A(0x128)](X),drawCrate(n,0x0,0x0,CRATE_SIZE_PX),n[A(0x194)]()):drawCrate(n,snap(s['px']),snap(s['py']),CRATE_SIZE_PX);}function crateCenterPx(n){const J=a,L=worldToCanvas(n[J(0x12c)],n[J(0x142)]),s=CRATE_SIZE_PX/0x2,X=n[J(0x17e)]*Math['PI']/0xb4;if(n[J(0x11c)]==='ramp'||n['phase']===J(0x148))return{'cx':L['px']+s*Math[J(0x1a0)](X),'cy':L['py']-s*Math[J(0x1ad)](X)};return{'cx':L['px'],'cy':L['py']-s};}function drawForceVector(n,L,s,X,Y,O,w,b,B,d){const S=a;if(O<=0x0)return;d=d||0x3c;const l=Math['max'](0x16,O/w*d),c=L+X*l,r=s+Y*l,f=Math[S(0x132)](0x8,l*0.4),U=c-X*f,g=r-Y*f,N=-Y,x=X;n['save'](),n[S(0x1aa)]=b,n[S(0x11e)]=b,n['lineWidth']=0x2,n['beginPath'](),n[S(0x176)](L,s),n[S(0x16e)](U,g),n[S(0x14e)](),n[S(0x149)](),n[S(0x176)](c,r),n[S(0x16e)](U+N*0x5,g+x*0x5),n[S(0x16e)](U-N*0x5,g-x*0x5),n[S(0x146)](),n[S(0x11a)](),n[S(0x174)]=S(0x154),n['fillStyle']=b,n[S(0x14f)](B,c+X*0x8-0x3,r+Y*0x8+0x3),n[S(0x194)]();}function drawForceDiagram(n,L){const Q=a;if(L[Q(0x11c)]===Q(0x1b5))return;const {cx:s,cy:X}=crateCenterPx(L),Y=L[Q(0x17e)]*Math['PI']/0xb4,O=1.5,b=0xf,B=0x3c;if(L[Q(0x11c)]===Q(0x10b)||L['phase']===Q(0x148)){const d=O*GRAVITY_MS2,l=d*Math[Q(0x1ad)](Y),c=MU_K*l;drawForceVector(n,s,X,0x0,+0x1,d,b,THEME[Q(0x170)],'P',B),drawForceVector(n,s,X,+Math[Q(0x1a0)](Y),-Math['cos'](Y),l,b,THEME['forceNormal'],'N',B);if(c>0x0)drawForceVector(n,s,X,-Math[Q(0x1ad)](Y),-Math[Q(0x1a0)](Y),c,b,THEME['forceFriction'],'f',B);}else{if(L[Q(0x11c)]==='floor'){const U=O*GRAVITY_MS2,g=U,x=MU_K*g;drawForceVector(n,s,X,0x0,+0x1,U,b,THEME[Q(0x170)],'P',B),drawForceVector(n,s,X,0x0,-0x1,g,b,THEME[Q(0x133)],'N',B);if(x>0x0)drawForceVector(n,s,X,-0x1,0x0,x,b,THEME[Q(0x191)],'f',B);}}}function spawnDustBurst(n){const T=a,L=worldToCanvas(n[T(0x12c)],n[T(0x142)]);for(let s=0x0;s<0xc;s++){const X=Math[T(0x12a)]()*Math['PI'];n[T(0x157)]['push']({'x':snap(L['px']+(Math[T(0x12a)]()-0.5)*CRATE_SIZE_PX),'y':L['py'],'vx':Math['round'](Math['cos'](X)*0x3),'vy':-Math[T(0x121)](Math['sin'](X)*0x3),'life':0x1,'r':0x2});}}function updateDust(n){const j=a;STATE['dustParticles']=STATE[j(0x157)]['filter'](L=>L['life']>0x0),STATE['dustParticles']['forEach'](L=>{L['x']+=L['vx'],L['y']+=L['vy'],L['vy']+=0.1,L['life']-=0.03;});}function drawDust(n,L){const E=a;L['dustParticles'][E(0x11b)](s=>{const q=E;n[q(0x130)]=s[q(0x1a2)],n[q(0x11e)]=q(0x138),n[q(0x127)](snap(s['x']),snap(s['y']),0x3,0x3);}),n[E(0x130)]=0x1;}function drawScene(n,L){drawBackground(n),drawFloor(n),drawRamp(n,L),drawTarget(n,L),drawCrateInScene(n,L),drawForceDiagram(n,L),drawDust(n,L);}function initUI(){const e=a;window['UI']={'sliderTheta':document['getElementById']('slider-theta'),'sliderH':document[e(0x18a)](e(0x120)),'valTheta':document[e(0x18a)](e(0x144)),'valH':document[e(0x18a)](e(0x11f)),'btnRelease':document['getElementById'](e(0x151)),'btnNext':document['getElementById']('btn-next'),'btnRestart':document['getElementById']('btn-restart'),'displayTheta':document[e(0x18a)]('display-theta'),'displayH':document[e(0x18a)](e(0x181)),'displayDPred':document['getElementById'](e(0x1ac)),'displayTarget':document['getElementById'](e(0x1a6)),'displayCond':document['getElementById'](e(0x163)),'roundNum':document[e(0x18a)](e(0x118)),'resultPanel':document[e(0x18a)]('result-panel'),'resultCategory':document['getElementById']('result-category'),'resultDetail':document[e(0x18a)]('result-detail'),'gameoverPanel':document['getElementById'](e(0x18c)),'gameoverDetail':document['getElementById'](e(0x175))},UI['sliderTheta'][e(0x1a1)]('input',onSliderChange),UI[e(0x14b)]['addEventListener'](e(0x184),onSliderChange),UI[e(0x1ae)]['addEventListener'](e(0x195),()=>document[e(0x155)](new CustomEvent(e(0x1b6)))),UI[e(0x19f)][e(0x1a1)](e(0x195),()=>document[e(0x155)](new CustomEvent(e(0x12d)))),UI[e(0x1b0)]['addEventListener'](e(0x195),()=>location[e(0x186)]()),document['addEventListener'](e(0x15d),n=>{const h0=e;n[h0(0x13a)]==='Space'&&!UI['btnRelease']['disabled']&&(n[h0(0x19a)](),document[h0(0x155)](new CustomEvent(h0(0x1b6))));if(n[h0(0x185)]==='R'||n[h0(0x185)]==='r')location[h0(0x186)]();n[h0(0x185)]==='ArrowUp'&&!UI['sliderTheta'][h0(0x129)]&&(n['preventDefault'](),UI[h0(0x14a)]['value']=Math['min'](+UI[h0(0x14a)][h0(0x156)]+0x1,0x46),onSliderChange()),n[h0(0x185)]===h0(0x145)&&!UI[h0(0x14a)]['disabled']&&(n[h0(0x19a)](),UI[h0(0x14a)][h0(0x156)]=Math[h0(0x199)](+UI['sliderTheta']['value']-0x1,0xf),onSliderChange());}),onSliderChange();}function onSliderChange(){const h1=a;STATE[h1(0x17e)]=+UI[h1(0x14a)][h1(0x156)],STATE['h_m']=+UI['sliderH']['value'],UI[h1(0x19c)][h1(0x18f)]=STATE['theta_deg']+'°',UI['valH'][h1(0x18f)]=STATE['h_m'][h1(0x158)](0x1)+'m';if(STATE[h1(0x11c)]===h1(0x148))initCratePosition();updateMetricsPanel();}function updateMetricsPanel(){const h2=a;UI['displayTheta']['textContent']=STATE['theta_deg']+'°',UI[h2(0x15a)]['textContent']=STATE['h_m'][h2(0x158)](0x1)+'m';const n=ROUNDS[STATE['roundIdx']];UI[h2(0x1a9)][h2(0x18f)]=n['target_m']['toFixed'](0x1)+h2(0x10e)+n[h2(0x1a5)][h2(0x158)](0x1);const L=computePreview(STATE['theta_deg'],STATE['h_m']);if(!L){UI['displayDPred'][h2(0x18f)]='--',UI[h2(0x13b)]['textContent']='NO\x20MUEVE',UI[h2(0x13b)]['style'][h2(0x18e)]=THEME[h2(0x123)];return;}UI[h2(0x15c)][h2(0x18f)]=L['toFixed'](0x2)+'m';if(Math['abs'](L-n['target_m'])<=n['tol_m'])UI[h2(0x13b)][h2(0x18f)]='PERFECTO',UI['displayCond']['style'][h2(0x18e)]=THEME[h2(0x183)];else L<n[h2(0x16c)]?(UI[h2(0x13b)]['textContent']='CORTO',UI['displayCond'][h2(0x150)][h2(0x18e)]=THEME[h2(0x119)]):(UI[h2(0x13b)][h2(0x18f)]=h2(0x192),UI[h2(0x13b)][h2(0x150)]['color']=THEME[h2(0x161)]);}function setRoundDisplay(n){const h3=a;UI[h3(0x1a7)][h3(0x18f)]=n+0x1,updateMetricsPanel();}function showResult(n,s,X){const h4=a,Y={'no_se_mueve':h4(0x126),'corto':'CORTO','perfecto':h4(0x16f),'pasado':h4(0x192)},O={'no_se_mueve':THEME['colorNoMueve'],'corto':THEME[h4(0x119)],'perfecto':THEME[h4(0x183)],'pasado':THEME[h4(0x161)]};UI['resultCategory']['textContent']=Y[n],UI[h4(0x14c)][h4(0x150)]['color']=O[n];if(n==='no_se_mueve')UI['resultDetail']['textContent']='tanθ\x20≤\x20μs\x20—\x20no\x20arranca.';else{if(n===h4(0x17d))UI['resultDetail'][h4(0x18f)]='d='+s[h4(0x158)](0x2)+h4(0x153);else{if(n===h4(0x1b7))UI[h4(0x114)]['textContent']='d='+s[h4(0x158)](0x2)+'m\x20—\x20faltaron\x20'+(X-s)['toFixed'](0x2)+'m';else UI['resultDetail'][h4(0x18f)]='d='+s['toFixed'](0x2)+h4(0x13d)+(s-X)[h4(0x158)](0x2)+'m';}}UI[h4(0x110)][h4(0x150)]['display']='block',UI[h4(0x19f)]['style'][h4(0x15f)]=STATE['roundIdx']>=ROUNDS[h4(0x16d)]-0x1?'none':'';}function hideResult(){const h5=a;UI['resultPanel'][h5(0x150)]['display']=h5(0x168);}function showGameOver(){const h6=a;UI[h6(0x110)]['style']['display']='none',UI[h6(0x10f)][h6(0x150)]['display']=h6(0x18d),UI[h6(0x182)][h6(0x18f)]='5\x20rondas\x20completadas.\x20GAME\x20CLEAR!';}function setControlsEnabled(n){const h7=a;UI['sliderTheta']['disabled']=!n,UI[h7(0x14b)]['disabled']=!n,UI[h7(0x1ae)][h7(0x129)]=!n;}let audioCtx=null;function initAudio(){document['addEventListener']('click',()=>{const h8=t;try{audioCtx=new(window['AudioContext']||window[(h8(0x19b))])();}catch(n){}},{'once':!![]});}function playSlide(){const h9=a;if(!audioCtx)return;try{const n=audioCtx[h9(0x124)](),L=audioCtx['createGain']();n[h9(0x169)]='square',n[h9(0x190)][h9(0x156)]=0xc8,L[h9(0x112)][h9(0x16a)](0.15,audioCtx['currentTime']),L['gain'][h9(0x143)](0.001,audioCtx[h9(0x134)]+0.3),n[h9(0x196)](L),L[h9(0x196)](audioCtx[h9(0x131)]),n[h9(0x140)](),n['stop'](audioCtx['currentTime']+0.3);}catch(s){}}function playImpact(){const hh=a;if(!audioCtx)return;try{const n=audioCtx['createOscillator'](),L=audioCtx['createGain']();n['type']=hh(0x180),n[hh(0x190)]['setValueAtTime'](0x96,audioCtx[hh(0x134)]),n[hh(0x190)]['exponentialRampToValueAtTime'](0x28,audioCtx[hh(0x134)]+0.2),L[hh(0x112)][hh(0x16a)](0.3,audioCtx[hh(0x134)]),L[hh(0x112)][hh(0x143)](0.001,audioCtx['currentTime']+0.2),n['connect'](L),L[hh(0x196)](audioCtx['destination']),n['start'](),n[hh(0x137)](audioCtx[hh(0x134)]+0.25);}catch(s){}}function playPerfect(){const ht=a;if(!audioCtx)return;try{[0x20b,0x293,0x310,0x417][ht(0x11b)]((n,L)=>{const hn=ht,s=audioCtx[hn(0x124)](),X=audioCtx[hn(0x173)]();s[hn(0x169)]='square',s[hn(0x190)]['value']=n,X['gain'][hn(0x16a)](0x0,audioCtx[hn(0x134)]+L*0.08),X[hn(0x112)][hn(0x187)](0.15,audioCtx['currentTime']+L*0.08+0.04),X[hn(0x112)][hn(0x143)](0.001,audioCtx[hn(0x134)]+L*0.08+0.4),s[hn(0x196)](X),X[hn(0x196)](audioCtx[hn(0x131)]),s['start'](audioCtx[hn(0x134)]+L*0.08),s[hn(0x137)](audioCtx[hn(0x134)]+L*0.08+0.5);});}catch(n){}}let lastTime=null;function gameLoop(n){const hL=a,L=lastTime===null?0x0:Math[hL(0x132)]((n-lastTime)/0x3e8,0.05);lastTime=n,STATE['t']+=L,STATE[hL(0x1b1)]+=(STATE[hL(0x17e)]-STATE['theta_display_deg'])*0.12;if(STATE['phase']===hL(0x10b)||STATE[hL(0x11c)]===hL(0x1ab))stepPhysics(L);updateDust(L),ctx[hL(0x135)](0x0,0x0,CANVAS_W,CANVAS_H),drawScene(ctx,STATE),requestAnimationFrame(gameLoop);}function evaluateResult(n,L,s){const hs=a;if(!willMove(STATE[hs(0x17e)]))return'no_se_mueve';if(Math['abs'](n-L)<=s)return'perfecto';if(n<L-s)return'corto';return hs(0x167);}function initCratePosition(){const hX=a,n=STATE[hX(0x17e)]*Math['PI']/0xb4;STATE[hX(0x12c)]=-STATE[hX(0x177)]/Math[hX(0x116)](n),STATE[hX(0x142)]=STATE['h_m'];}function resetRound(){const hY=a;STATE[hY(0x11c)]='idle',STATE['vel_ms']=0x0,STATE[hY(0x15e)]=0x0,STATE[hY(0x1b3)]=null,STATE['dustParticles']=[],initCratePosition(),setRoundDisplay(STATE[hY(0x13c)]);}document[a(0x1a1)]('crate-released',()=>{const hO=a;if(STATE['phase']==='ramp'||STATE['phase']===hO(0x1ab))return;initPhysics(),setControlsEnabled(![]),playSlide();}),document[a(0x1a1)](a(0x193),()=>{const hw=a,n=ROUNDS[STATE['roundIdx']],L=evaluateResult(STATE['dist_floor_m'],n['target_m'],n[hw(0x1a5)]);STATE['result']=L,showResult(L,STATE[hw(0x15e)],n['target_m']),playImpact();if(L===hw(0x17d))setTimeout(playPerfect,0x96);}),document[a(0x1a1)](a(0x12d),()=>{const hb=a;hideResult();if(STATE[hb(0x13c)]<ROUNDS['length']-0x1)STATE[hb(0x13c)]++,resetRound(),setControlsEnabled(!![]);else showGameOver();});function init(){const hB=a,n=document[hB(0x18a)](hB(0x160));window['ctx']=n['getContext']('2d'),initArtist(),initUI(),initAudio(),initCratePosition(),setRoundDisplay(0x0),updateMetricsPanel(),requestAnimationFrame(gameLoop);}window[a(0x1af)]=init;</script>
+<div style="position:fixed;right:6px;bottom:3px;z-index:99999;pointer-events:none;font:11px/1.2 system-ui,sans-serif;color:#fff;opacity:.75;text-shadow:0 0 3px #000,0 0 2px #000">© 2026 Profe Ramiro</div>
+</body>
+</html>

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<!-- © 2026 Profe Ramiro (proferamiro.com.ar). Todos los derechos reservados. Prohibido copiar, modificar o volver a publicar sin permiso. -->
+<meta name="author" content="Profe Ramiro">
+<meta name="copyright" content="© 2026 Profe Ramiro">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎪 La Danza de los Péndulos</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #fdf6e3;
+    font-family: 'Comic Neue', cursive;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: radial-gradient(circle, #e8d5b0 1px, transparent 1px);
+    background-size: 18px 18px;
+    opacity: 0.35;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .container {
+    position: relative; z-index: 1;
+    max-width: 1020px; margin: 0 auto; padding: 14px;
+  }
+  .header { text-align: center; margin-bottom: 10px; }
+  .title {
+    font-family: 'Bangers', cursive;
+    font-size: clamp(1.8rem, 5.5vw, 3.5rem);
+    letter-spacing: 3px; color: #1a1a1a;
+    text-shadow: 4px 4px 0 #f4c430, 6px 6px 0 #1a1a1a; line-height: 1;
+  }
+  .subtitle { font-size: .9rem; color: #555; margin-top: 3px; font-weight: 700; }
+  .views {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .view-wrap {
+    background: #1a1a2e;
+    border: 4px solid #1a1a1a;
+    border-radius: 12px;
+    box-shadow: 5px 5px 0 #1a1a1a;
+    overflow: hidden;
+    position: relative;
+  }
+  .view-label {
+    position: absolute; top: 7px; left: 10px;
+    font-family: 'Bangers', cursive; font-size: 1rem;
+    letter-spacing: 1.5px; color: #f4c430;
+    text-shadow: 1px 1px 0 #000; z-index: 2;
+  }
+  .pattern-label {
+    position: absolute; top: 7px; right: 10px;
+    font-family: 'Bangers', cursive; font-size: 1.1rem;
+    letter-spacing: 1.5px; color: #f4c430;
+    text-shadow: 2px 2px 0 #1a1a1a; pointer-events: none;
+    transition: opacity .5s; z-index: 2;
+  }
+  canvas { display: block; width: 100%; height: auto; }
+  .controls {
+    background: #fff; border: 3px solid #1a1a1a;
+    border-radius: 12px; padding: 12px 16px;
+    box-shadow: 5px 5px 0 #1a1a1a;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px; margin-bottom: 12px;
+  }
+  .ctrl-group label {
+    display: block; font-weight: 700; font-size: .78rem;
+    color: #1a1a1a; margin-bottom: 3px;
+    text-transform: uppercase; letter-spacing: .4px;
+  }
+  .ctrl-group .val { color: #e63946; font-family: 'Bangers', cursive; font-size: .95rem; }
+  input[type=range] {
+    width: 100%; -webkit-appearance: none;
+    height: 7px; border-radius: 4px;
+    background: #ddd; border: 2px solid #1a1a1a; outline: none;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 18px; height: 18px;
+    border-radius: 50%; background: #f4c430;
+    border: 3px solid #1a1a1a; cursor: pointer;
+  }
+  .btn-row {
+    display: flex; gap: 10px; flex-wrap: wrap;
+    justify-content: center; margin-bottom: 12px;
+  }
+  .btn {
+    font-family: 'Bangers', cursive; font-size: 1rem;
+    letter-spacing: 1.5px; padding: 7px 20px;
+    border: 3px solid #1a1a1a; border-radius: 8px;
+    cursor: pointer; box-shadow: 3px 3px 0 #1a1a1a;
+    transition: transform .1s, box-shadow .1s;
+  }
+  .btn:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 #1a1a1a; }
+  .btn-play  { background: #2dc653; color: #fff; }
+  .btn-pause { background: #f4c430; color: #1a1a1a; }
+  .btn-reset { background: #e63946; color: #fff; }
+  .btn-color { background: #4361ee; color: #fff; }
+  .time-bar {
+    background: #fff; border: 3px solid #1a1a1a;
+    border-radius: 8px; padding: 5px 14px;
+    text-align: center; font-family: 'Bangers', cursive;
+    font-size: 1.1rem; letter-spacing: 2px;
+    box-shadow: 3px 3px 0 #1a1a1a; margin-bottom: 12px; color: #1a1a1a;
+  }
+  .time-bar span { color: #e63946; }
+  .info {
+    background: #e8f4fd; border: 3px solid #1a1a1a;
+    border-radius: 12px; padding: 10px 14px;
+    box-shadow: 4px 4px 0 #1a1a1a;
+    font-size: .8rem; line-height: 1.55; color: #1a1a1a;
+  }
+  .info h3 { font-family: 'Bangers', cursive; font-size: 1.1rem; letter-spacing: 1px; margin-bottom: 4px; color: #4361ee; }
+  @media (max-width: 600px) {
+    .views { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="title">🎪 LA DANZA DE LOS PÉNDULOS 🎪</div>
+  </div>
+
+  <div class="views">
+    
+    <div class="view-wrap" id="wrapFront">
+      <div class="pattern-label" id="patLabel"></div>
+      <canvas id="cFront"></canvas>
+    </div>
+    
+    <div class="view-wrap" id="wrapPersp">
+      <canvas id="cPersp"></canvas>
+    </div>
+  </div>
+
+  <div class="time-bar">
+    ⏱ Tiempo: <span id="tDisp">0.0</span> s &nbsp;|&nbsp;
+    Ciclo: <span id="cDisp">0%</span>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-play"  onclick="play()">▶ PLAY</button>
+    <button class="btn btn-pause" onclick="pause()">⏸ PAUSA</button>
+    <button class="btn btn-reset" onclick="reset()">↩ RESET</button>
+  </div>
+
+</div>
+
+<script>const y=Z;(function(D,f){const g=Z,p=D();while(!![]){try{const e=-parseInt(g(0x1c4))/0x1+-parseInt(g(0x1fd))/0x2+parseInt(g(0x1f1))/0x3+-parseInt(g(0x1e5))/0x4*(-parseInt(g(0x1d0))/0x5)+parseInt(g(0x1f4))/0x6*(parseInt(g(0x1e2))/0x7)+-parseInt(g(0x1ef))/0x8*(parseInt(g(0x1f8))/0x9)+parseInt(g(0x1cc))/0xa;if(e===f)break;else p['push'](p['shift']());}catch(M){p['push'](p['shift']());}}}(m,0xed8db));function Z(t,D){t=t-0x1c2;const f=m();let p=f[t];if(Z['HjIPIz']===undefined){var e=function(b){const C='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=';let l='',X='';for(let a=0x0,Q,w,F=0x0;w=b['charAt'](F++);~w&&(Q=a%0x4?Q*0x40+w:w,a++%0x4)?l+=String['fromCharCode'](0xff&Q>>(-0x2*a&0x6)):0x0){w=C['indexOf'](w);}for(let q=0x0,n=l['length'];q<n;q++){X+='%'+('00'+l['charCodeAt'](q)['toString'](0x10))['slice'](-0x2);}return decodeURIComponent(X);};Z['NKlwDJ']=e,Z['RgTMSh']={},Z['HjIPIz']=!![];}const M=f[0x0];Z['tdizMQ']!==M&&(Z['RgTMSh']={},Z['tdizMQ']=M);const G=Z['RgTMSh'][t];return G===undefined?(p=Z['NKlwDJ'](p),Z['RgTMSh'][t]=p):p=G,p;}const cFront=document['getElementById']('cFront'),cPersp=document[y(0x1fe)](y(0x1e0)),ctxF=cFront['getContext']('2d'),ctxP=cPersp['getContext']('2d');function m(){const h=['yxjJ','CMDIysGYntuSmJu1ldi1nsWWlJiP','Cgf0tgfIzwW','Dgv4DenVBNrLBNq','BgLUzvDPzhrO','y29Z','ywrKrxzLBNrmAxn0zw5LCG','BgfIzwW','8j+mIIbptee','i2u2mZK0nG','zMLSBfjLy3q','iZfHmweXyq','y2XPzw50v2LKDgG','C2LU','y1bLCNnW','Cgn0','nJmXodjfvLrkCwS','8j+mGcbfu1bjuKfmifjfvKvsu0e','zMLSBfrLEhq','mta3nti0ngPgD3bhuG','D3jHCezYB250','C3rYB2TLu3r5Bgu','iZa2zdzHma','AgvPz2H0','BgLUzvrV','i2u3nMy1mq','CMvZAxPL','iZjKyZy1mW','DerPC3a','mZa0ELPZEKHK','zM9UDa','mJyWmtuZnhfVvKrXBq','zMLSBfn0EwXL','8j+mGcbfu1bjuKfm','mtHXufHUruS','CMDIysGYntuSmJu1ldi1nsWUnsK','ChGGq29TAwmGtMv1zsWGC2fUCY1ZzxjPzG','y0rPC3a','mtK4mZK2Dfj2t2XT','Bw92zvrV','CM91BMq','C3r5Bgu','zMLSBa','mJu2ote3oe1syw1wva','z2v0rwXLBwvUDej5swq','C3rYB2TL','i2q2mJi0nG','Bwf4','8j+uTsbbtLrjluzbu0u','iZDImMq4yG','y29Uy2f0','i2i1mtC5zq','nJC2otaXu1fvv1D3','D2LKDgG','8j+mIIbpteeGuKvwrvjtqq','BgvUz3rO','i2y0yZqZma','B3bHy2L0Eq','8j+uTsbtsu5duK9osvPbre9t','yMvNAw5qyxrO','mJyWoteXndbNAhPNEKK','iZjHowq4zG','i2vMndC2zG','iZi2ndy1mW','nunXrwvluq','iZaWyJrKoa'];m=function(){return h;};return m();}let running=![],t=0x0,lastTs=null,animId=null,useColor=!![],N=0xc,R=0xd,T=0x3c,spd=0x1,amp=0.75,lenScale=0x1;const trailAlpha=0.45,N_MIN=0x28,PALETTE=[y(0x1db),y(0x1c8),y(0x1ed),'#4361ee',y(0x1c3),y(0x1d1),'#f77f00',y(0x1e8),y(0x1ce),'#9bf1ff','#a8dadc','#f4a261',y(0x1eb),y(0x1cf),y(0x1cd),'#e9c46a','#457b9d',y(0x200),y(0x203),'#06a77d'],patterns=[{'pct':0x0,'label':'🔵\x20SINCRONIZADOS'},{'pct':0x8,'label':y(0x1da)},{'pct':0x11,'label':'🌀\x20ESPIRAL'},{'pct':0x19,'label':y(0x1c6)},{'pct':0x21,'label':'✨\x20ABANICO'},{'pct':0x2a,'label':y(0x1e3)},{'pct':0x32,'label':y(0x202)},{'pct':0x3a,'label':y(0x1f3)},{'pct':0x43,'label':'✨\x20ABANICO'},{'pct':0x4b,'label':'🌊\x20OLA'},{'pct':0x53,'label':'🌀\x20ESPIRAL\x20REVERSA'},{'pct':0x5c,'label':y(0x1c6)},{'pct':0x63,'label':y(0x1ca)}];let lastPatIdx=-0x1;function freq(D){return(N_MIN+D)/T;}function angle(D,f){const r=y;return Math[r(0x1df)](0x2*Math['PI']*freq(D)*f)*amp;}function color(D){const O=y;return useColor?PALETTE[D%PALETTE['length']]:O(0x1c8);}function resize(){const u=y,D=document[u(0x1fe)](u(0x1e6))['clientWidth'],f=Math[u(0x1fa)](D*0.75);cFront[u(0x1c5)]=D,cFront[u(0x1e9)]=f;const p=document[u(0x1fe)]('wrapPersp')[u(0x1de)],e=Math['round'](p*0.75);cPersp[u(0x1c5)]=p,cPersp[u(0x1e9)]=e;}function drawFront(){const H=y,D=cFront[H(0x1c5)],f=cFront[H(0x1e9)];ctxF[H(0x1f2)]='rgba(26,26,46,'['concat'](0x1-trailAlpha,')'),ctxF['fillRect'](0x0,0x0,D,f);const p=Math[H(0x1fa)](f*0.07),e=D*0.85/Math[H(0x201)](N-0x1,0x1),M=D*0.075,G=f*0.83*lenScale,b=f*0.23*lenScale;ctxF['strokeStyle']='#888',ctxF[H(0x1d6)]=0x3,ctxF['beginPath'](),ctxF[H(0x1f9)](D*0.05,p),ctxF[H(0x1ea)](D*0.95,p),ctxF[H(0x1ff)]();for(let C=0x0;C<N;C++){const l=M+C*e,X=b+C/Math[H(0x201)](N-0x1,0x1)*(G-b),a=angle(C,t),Q=l+Math[H(0x1df)](a)*X,w=p+Math['cos'](a)*X,F=color(C);ctxF[H(0x1e7)]=F+'88',ctxF[H(0x1d6)]=1.5,ctxF[H(0x1cb)](),ctxF[H(0x1f9)](l,p),ctxF[H(0x1ea)](Q,w),ctxF[H(0x1ff)](),ctxF[H(0x1cb)](),ctxF[H(0x1d2)](Q,w,R+0x2,0x0,Math['PI']*0x2),ctxF[H(0x1f2)]=H(0x1dd),ctxF[H(0x1fc)](),ctxF['beginPath'](),ctxF[H(0x1d2)](Q,w,R,0x0,Math['PI']*0x2),ctxF['fillStyle']=F,ctxF[H(0x1fc)](),ctxF[H(0x1cb)](),ctxF[H(0x1d2)](Q-R*0.3,w-R*0.3,R*0.28,0x0,Math['PI']*0x2),ctxF[H(0x1f2)]=H(0x1f5),ctxF[H(0x1fc)]();}}function drawPersp(){const J=y,D=cPersp['width'],f=cPersp['height'];ctxP[J(0x1f2)]='rgba(26,26,46,'[J(0x1c2)](0x1-trailAlpha,')'),ctxP[J(0x1dc)](0x0,0x0,D,f);const p=D*0.5,e=f*0.12,M=0x1,G=4.5,b=f*0.23*lenScale*3.5,C=f*0.23*lenScale*3.5*(0.23/0.83);ctxP['strokeStyle']='rgba(100,100,160,0.3)',ctxP[J(0x1d6)]=0x1,ctxP['beginPath'](),ctxP['moveTo'](0x0,f),ctxP['lineTo'](p,e),ctxP['stroke'](),ctxP[J(0x1cb)](),ctxP[J(0x1f9)](D,f),ctxP['lineTo'](p,e),ctxP['stroke']();for(let l=N-0x1;l>=0x0;l--){const X=l/Math[J(0x201)](N-0x1,0x1),a=M+X*(G-M),Q=0x1/a,w=C+l/Math[J(0x201)](N-0x1,0x1)*(b-C),F=angle(l,t),q=p,n=e,c=Math['sin'](F)*w*Q,Y=Math[J(0x1d7)](F)*w,U=q+c,L=n+Y,x=color(l),s=Math[J(0x201)](0x2,Math['round']((R+0x2)*Q));ctxP[J(0x1e7)]=x+'77',ctxP[J(0x1d6)]=Math['max'](0x1,0x2*Q),ctxP['beginPath'](),ctxP[J(0x1f9)](q,n),ctxP[J(0x1ea)](U,L),ctxP[J(0x1ff)](),s>0x1&&(ctxP['beginPath'](),ctxP['arc'](U,L,s+1.5,0x0,Math['PI']*0x2),ctxP[J(0x1f2)]='#1a1a1a',ctxP['fill']()),ctxP[J(0x1cb)](),ctxP['arc'](U,L,Math[J(0x201)](1.5,s),0x0,Math['PI']*0x2),ctxP['fillStyle']=x,ctxP[J(0x1fc)](),s>0x4&&(ctxP[J(0x1cb)](),ctxP[J(0x1d2)](U-s*0.3,L-s*0.3,s*0.28,0x0,Math['PI']*0x2),ctxP[J(0x1f2)]=J(0x1f5),ctxP['fill']()),l===0x0&&(ctxP['fillStyle']=x+'aa',ctxP[J(0x1f0)]='bold\x20'['concat'](Math['max'](0x8,Math[J(0x1fa)](0xa*Q)),J(0x1f6)),ctxP[J(0x1e4)]('◀',U-s-0xc,L+0x4));}ctxP[J(0x1cb)](),ctxP['arc'](p,e,0x4,0x0,Math['PI']*0x2),ctxP[J(0x1f2)]=J(0x1d3),ctxP[J(0x1fc)]();}function updatePattern(){const B=y,D=t%T/T*0x64;let f=patterns['length']-0x1;for(let p=0x0;p<patterns[B(0x1c7)]-0x1;p++){if(D>=patterns[p][B(0x1e1)]&&D<patterns[p+0x1]['pct']){f=p;break;}}if(f!==lastPatIdx){lastPatIdx=f;const e=document['getElementById'](B(0x1d4));e[B(0x1d5)]=patterns[f][B(0x1d9)],e[B(0x1fb)]['opacity']=0x0,setTimeout(()=>e['style'][B(0x1c9)]=0x1,0xa);}}function drawAll(){drawFront(),drawPersp();}function loop(D){const P=y;if(!running)return;if(lastTs!==null)t+=(D-lastTs)/0x3e8*spd;lastTs=D,drawAll(),document[P(0x1fe)]('tDisp')[P(0x1d5)]=t['toFixed'](0x1),document[P(0x1fe)](P(0x1f7))[P(0x1d5)]=Math['round'](t%T/T*0x64)+'%',updatePattern(),animId=requestAnimationFrame(loop);}function play(){if(running)return;running=!![],lastTs=null,animId=requestAnimationFrame(loop);}function pause(){running=![];if(animId)cancelAnimationFrame(animId);}function reset(){const k=y;pause(),t=0x0,lastTs=null,lastPatIdx=-0x1,document[k(0x1fe)](k(0x1d4))[k(0x1d5)]='',document['getElementById'](k(0x1ee))['textContent']='0.0',document[k(0x1fe)]('cDisp')[k(0x1d5)]='0%',resize(),drawAll();}window[y(0x1d8)](y(0x1ec),()=>{resize(),drawAll();}),resize(),drawAll(),play();</script>
+<div style="position:fixed;right:6px;bottom:3px;z-index:99999;pointer-events:none;font:11px/1.2 system-ui,sans-serif;color:#fff;opacity:.75;text-shadow:0 0 3px #000,0 0 2px #000">© 2026 Profe Ramiro</div>
+</body>
+</html>

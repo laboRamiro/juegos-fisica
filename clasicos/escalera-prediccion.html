@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<!-- © 2026 Profe Ramiro (proferamiro.com.ar). Todos los derechos reservados. Prohibido copiar, modificar o volver a publicar sin permiso. -->
+<meta name="author" content="Profe Ramiro">
+<meta name="copyright" content="© 2026 Profe Ramiro">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Escalera — Predicción</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-primary:   #0f172a;
+    --bg-surface:   #1e293b;
+    --bg-card:      #334155;
+    --accent-main:  #38bdf8;
+    --accent-alt:   #818cf8;
+    --accent-warn:  #fb923c;
+    --accent-success:#4ade80;
+    --accent-danger:#f87171;
+    --text-primary: #f1f5f9;
+    --text-secondary:#94a3b8;
+    --text-muted:   #475569;
+    --font-display: 'Space Grotesk', sans-serif;
+    --font-mono:    'JetBrains Mono', monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--bg-primary);color:var(--text-primary);
+    font-family:var(--font-display);height:100%;}
+  #app{display:flex;min-height:100vh;align-items:stretch;}
+  #stage-wrap{position:relative;flex:1 1 640px;max-width:1040px;display:flex;
+    align-items:flex-start;justify-content:center;background:#000;padding:12px;}
+  #stage-inner{position:relative;width:100%;max-width:1000px;}
+  canvas#game{width:100%;height:auto;display:block;border-radius:10px;
+    background:var(--bg-primary);}
+  #banner{position:absolute;top:22px;left:50%;transform:translateX(-50%);
+    padding:10px 22px;border-radius:10px;font-weight:700;font-size:15px;letter-spacing:0.02em;
+    display:none;box-shadow:0 6px 20px rgba(0,0,0,0.45);white-space:nowrap;z-index:5;
+    font-family:var(--font-display);}
+  #hud{width:400px;flex:0 0 400px;max-height:100vh;overflow-y:auto;
+    background:var(--bg-surface);padding:16px 18px 26px;border-left:1px solid rgba(255,255,255,0.06);}
+  .title{font-size:19px;font-weight:700;margin:2px 0 4px;letter-spacing:0.01em;}
+  .subtitle{font-size:12.5px;color:var(--text-secondary);margin:0 0 14px;line-height:1.5;}
+  .status-pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;
+    font-size:12.5px;font-weight:700;letter-spacing:0.03em;background:var(--bg-card);
+    color:var(--accent-main);margin-bottom:14px;}
+  .status-dot{width:8px;height:8px;border-radius:50%;background:var(--accent-main);}
+  .card{background:var(--bg-card);border:1px solid rgba(255,255,255,0.06);border-radius:12px;
+    padding:14px 16px;margin-bottom:12px;}
+  .section-title{font-size:11.5px;color:var(--accent-main);font-weight:700;letter-spacing:0.06em;
+    margin:0 0 8px;text-transform:uppercase;}
+  .metrics-grid{display:grid;grid-template-columns:1fr auto;row-gap:6px;column-gap:10px;font-size:13.5px;}
+  .metrics-grid .k{color:var(--text-secondary);}
+  .metrics-grid .v{text-align:right;font-family:var(--font-mono);font-weight:600;}
+  .slider-label{display:flex;justify-content:space-between;align-items:baseline;
+    font-size:13.5px;margin-bottom:8px;}
+  .slider-label b{color:var(--text-primary);}
+  .slider-value{font-family:var(--font-mono);font-weight:700;font-size:17px;color:var(--accent-main);}
+  input[type=range]{width:100%;accent-color:var(--accent-main);height:30px;touch-action:manipulation;}
+  .btn{width:100%;padding:13px;border-radius:10px;border:none;font-size:14.5px;font-weight:700;
+    cursor:pointer;margin-bottom:10px;letter-spacing:0.02em;font-family:var(--font-display);
+    min-height:46px;touch-action:manipulation;}
+  .btn-primary{background:var(--accent-main);color:#04202e;}
+  .btn-primary:hover{filter:brightness(1.08);}
+  .btn-primary:disabled{opacity:0.4;cursor:default;filter:none;}
+  .btn-ghost{background:transparent;border:1px solid rgba(148,163,184,0.4);color:var(--text-primary);}
+  .btn-ghost:hover{background:rgba(148,163,184,0.08);}
+  .help{font-size:11.5px;color:var(--text-muted);line-height:1.6;margin-top:6px;}
+  .result-tier{font-size:15px;font-weight:700;margin-bottom:4px;}
+  .tier-exact{color:var(--accent-success);}
+  .tier-close{color:var(--accent-warn);}
+  .tier-far{color:var(--accent-danger);}
+  .compare-row{display:flex;gap:10px;margin-bottom:10px;}
+  .compare-box{flex:1;background:rgba(0,0,0,0.2);border-radius:10px;padding:10px;text-align:center;}
+  .compare-box .lbl{font-size:10.5px;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.05em;}
+  .compare-box .val{font-family:var(--font-mono);font-size:24px;font-weight:700;margin-top:2px;}
+  .stats-line{font-size:12px;color:var(--text-secondary);margin-top:2px;}
+  .formula{font-family:var(--font-mono);font-size:12.5px;color:var(--text-secondary);
+    background:rgba(0,0,0,0.25);padding:8px 10px;border-radius:8px;margin:8px 0;line-height:1.7;}
+  .hidden{display:none !important;}
+  .kbd-hints{font-size:11px;color:var(--text-muted);line-height:1.6;margin-top:4px;}
+  .kbd-hints b{color:var(--text-secondary);}
+  @media (max-width:760px){
+    #app{flex-direction:column;}
+    #stage-wrap{flex:1 1 auto;max-width:none;padding:8px;}
+    #hud{width:100%;flex:1 1 auto;max-height:none;border-left:none;
+      border-top:1px solid rgba(255,255,255,0.06);}
+    .title{font-size:17px;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage-wrap">
+    <div id="stage-inner">
+      <canvas id="game" width="1000" height="760" aria-label="Escenario de la escalera y la persona"></canvas>
+      <div id="banner" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+  <div id="hud">
+    <div class="title">ESCALERA — PREDICCIÓN</div>
+    <div class="subtitle">
+      Observá la escalera, el ángulo y el piso. Predecí hasta qué escalón creés que va a
+      llegar la persona antes de que la simulación empiece.
+    </div>
+
+    <div class="status-pill"><span class="status-dot" id="statusDot"></span><span id="statusText">PREDECÍ TU RESPUESTA</span></div>
+
+    <div class="card">
+      <div class="section-title">La escena</div>
+      <div class="metrics-grid">
+        <span class="k">Largo de la escalera</span><span class="v" id="mLength">—</span>
+        <span class="k">Ángulo con el piso</span><span class="v" id="mAngle">—</span>
+        <span class="k">Escalones totales</span><span class="v" id="mSteps">—</span>
+        <span class="k">Piso</span><span class="v" id="mFloor">—</span>
+      </div>
+    </div>
+
+    <div id="predictPanel" class="card">
+      <div class="section-title">Tu predicción</div>
+      <div class="slider-label">
+        <span>m — Escalón elegido</span>
+        <span class="slider-value"><span id="stepValue">1</span> / <span id="stepMax">1</span></span>
+      </div>
+      <input type="range" id="stepSlider" min="1" max="1" step="1" value="1"
+        aria-label="Escalón predicho">
+      <button class="btn btn-primary" id="confirmBtn">▶ Confirmar y observar</button>
+    </div>
+
+    <div id="runningPanel" class="card hidden">
+      <div class="section-title">Subiendo…</div>
+      <div class="metrics-grid">
+        <span class="k">Escalón actual</span><span class="v" id="mCurrentStep">0</span>
+        <span class="k">Tu predicción</span><span class="v" id="mPredictedEcho">—</span>
+      </div>
+    </div>
+
+    <div id="resultPanel" class="card hidden" role="status" aria-live="polite">
+      <div class="section-title">Resultado</div>
+      <div class="result-tier" id="resultTier">—</div>
+      <div class="compare-row">
+        <div class="compare-box">
+          <div class="lbl">Predijiste</div>
+          <div class="val" id="valPredicted">—</div>
+        </div>
+        <div class="compare-box">
+          <div class="lbl">Llegó a</div>
+          <div class="val" id="valActual">—</div>
+        </div>
+      </div>
+      <div class="section-title">Por qué pasó esto</div>
+      <div class="metrics-grid">
+        <span class="k">Coeficiente de rozamiento μ</span><span class="v" id="rMu">—</span>
+        <span class="k">Normal del piso N</span><span class="v" id="rNFloor">—</span>
+        <span class="k">Normal de la pared N</span><span class="v" id="rNWall">—</span>
+        <span class="k">Fricción requerida f</span><span class="v" id="rFReq">—</span>
+        <span class="k">Fricción máxima disponible</span><span class="v" id="rFMax">—</span>
+      </div>
+      <div class="formula" id="rFormula">s_max = L·(μ(M+m)tanθ − M/2) / m</div>
+      <div class="help" id="rNextNote">—</div>
+      <div class="stats-line" id="statsLine">Rondas: 0 · Exactas: 0 · Cerca (±1): 0</div>
+      <button class="btn btn-primary" id="newRoundBtn">↺ Nueva ronda</button>
+    </div>
+
+    <div class="kbd-hints">
+      Teclado: <b>←/→</b> cambiar escalón · <b>Enter/Espacio</b> confirmar o nueva ronda.
+    </div>
+  </div>
+</div>
+
+<script>'use strict';const t=O;(function(c,A){const v=O,T=c();while(!![]){try{const H=-parseInt(v(0x107))/0x1*(-parseInt(v(0x127))/0x2)+parseInt(v(0xe1))/0x3*(-parseInt(v(0xe6))/0x4)+parseInt(v(0x14f))/0x5+-parseInt(v(0xc3))/0x6+parseInt(v(0xfb))/0x7*(parseInt(v(0x120))/0x8)+parseInt(v(0x16a))/0x9*(-parseInt(v(0xef))/0xa)+parseInt(v(0x166))/0xb;if(H===A)break;else T['push'](T['shift']());}catch(L){T['push'](T['shift']());}}}(p,0x420ba));const G=9.81,RUNG_SPACING_M=0.3,PERSON_MASS_KG=0x46,PPM=0x64;function metersToPx(c){return c*PPM;}function clamp(c,A,T){const j=O;return Math['max'](A,Math[j(0xdd)](T,c));}function rand(c,A){return c+Math['random']()*(A-c);}function computeEquilibrium(c,A,T,H,L,e,d){const N=O,B=Math['cos'](H),F=Math[N(0x102)](H),w=A*d,C=L*d,i=(A+L)*d,Z=(w*(c/0x2)*B+C*e*B)/(c*F),x=Z,a=T*i;return{'n_floor':i,'n_wall':Z,'friction_required':x,'friction_max':a,'is_stable':x<=a};}function computeSMax(c,A,T,H,L,e){const u=O,d=Math[u(0x151)](H),B=c*(T*(A+L)*d-A/0x2)/L;return clamp(B,0x0,c);}function randomizeRound(){const Y=O;let c,A=0x0;do{const T=rand(0x3,0x6),H=rand(0x5,0x14),L=rand(0.15,0.6),e=rand(0x32,0x4b),d=e*Math['PI']/0xb4,B=Math[Y(0x11d)](0x4,Math[Y(0xca)](T/RUNG_SPACING_M)-0x1),F=computeSMax(T,H,L,d,PERSON_MASS_KG,G),w=clamp(Math['floor'](F/RUNG_SPACING_M),0x0,B);c={'length_m':T,'mass_kg':H,'mu':L,'theta_deg':e,'theta_rad':d,'totalSteps':B,'sMaxM':F,'safeStep':w},A++;}while((c[Y(0x121)]===0x0||c['safeStep']===c[Y(0x141)])&&A<0x14);return c;}function floorTexture(c){const S=O;if(c<0.25)return{'key':S(0xd8),'label':S(0xf3)};if(c<0.4)return{'key':S(0x110),'label':S(0xfc)};if(c<0.5)return{'key':'alfombra_fina','label':S(0x11c)};return{'key':'alfombra_gruesa','label':'Alfombra\x20gruesa\x20(mucho\x20agarre)'};}const CANVAS_W=0x3e8,CANVAS_H=0x2f8,CEIL_Y=0x22,FLOOR_Y=0x294,LEFT_WALL_INNER=0x1e,RIGHT_WALL_INNER=0x38e,COLOR={'ceiling':t(0xe3),'ceilingBand':t(0x10e),'wallBack':t(0x100),'wallSide':t(0xd7),'floor':t(0xc9),'floorBase':'#212a44','ladderRail':'#c9a26b','ladderRailDark':'#8a6a3f','ladderMetal':t(0x14d)},state={'phase':t(0x124),'round':null,'predictedStep':0x1,'climbDistanceM':0x0,'tremorActive':![],'tremorT':0x0,'time':0x0,'stats':{'rounds':0x0,'exact':0x0,'close':0x0},'reducedMotion':window['matchMedia']('(prefers-reduced-motion:\x20reduce)')['matches']},TREMOR_DURATION=0.65,STEP_DURATION=0.5,CLIMB_SPEED=RUNG_SPACING_M/STEP_DURATION;function ladderBaseX(c){const K=t,A=c['length_m']*Math['cos'](c[K(0xea)])*PPM;return RIGHT_WALL_INNER-A;}function newRound(){const o=t;state[o(0xf8)]=randomizeRound(),state[o(0x114)]=o(0x124),state[o(0x161)]=0x0,state[o(0x15c)]=![],state[o(0x131)]=Math[o(0x11d)](0x1,Math['round'](state['round']['totalSteps']/0x2)),hideBanner(),syncPredictControls(),updateSceneMetrics(),showPanel(o(0x124)),setStatus(o(0x165),'var(--accent-main)');}function syncPredictControls(){const b=t;stepSlider[b(0xdd)]=0x1,stepSlider[b(0x11d)]=state['round'][b(0x141)],stepSlider[b(0xcc)]=state['predictedStep'],stepValue[b(0x128)]=state[b(0x131)],stepMax[b(0x128)]=state[b(0xf8)]['totalSteps'],stepSlider[b(0x13d)](b(0x125),state[b(0xf8)]['totalSteps']),stepSlider['setAttribute']('aria-valuenow',state['predictedStep']);}function updateSceneMetrics(){const n=t,c=state[n(0xf8)];mLength['textContent']=c[n(0x113)]['toFixed'](0x1)+'\x20m',mAngle['textContent']=c[n(0xee)]['toFixed'](0x0)+'°',mSteps[n(0x128)]=c[n(0x141)],mFloor['textContent']=floorTexture(c['mu'])[n(0xf4)];}function selectPredictedStep(c){const X=t,A=state['round'];state[X(0x131)]=clamp(Math['round'](c),0x1,A['totalSteps']),stepSlider['value']=state['predictedStep'],stepValue[X(0x128)]=state['predictedStep'],stepSlider['setAttribute']('aria-valuenow',state['predictedStep']);}function confirmPrediction(){const z=t;if(state[z(0x114)]!=='predict')return;state[z(0x114)]='running',mPredictedEcho[z(0x128)]=state[z(0x131)],showPanel(z(0x159)),setStatus('SUBIENDO…',z(0xe0)),state['reducedMotion']&&(state[z(0x161)]=state['round']['safeStep']*RUNG_SPACING_M,finalizeResult());}function finalizeResult(){const R=t,c=state[R(0xf8)];state['phase']='result',state[R(0x140)]['rounds']++;const A=Math[R(0xfe)](state['predictedStep']-c['safeStep']);let T,H,L;if(A===0x0)T=R(0xeb),H=R(0x12f),L='Calculaste\x20bien\x20el\x20punto\x20de\x20deslizamiento.',state[R(0x140)][R(0x103)]++;else A===0x1?(T=R(0x109),H='tier-close',L='A\x20un\x20escalón\x20de\x20diferencia\x20—\x20buena\x20intuición.',state[R(0x140)][R(0xd4)]++):(T=R(0x129),H='tier-far',L=c[R(0x121)]>state['predictedStep']?R(0x12c):R(0x112));const e=c[R(0x121)]*RUNG_SPACING_M,d=computeEquilibrium(c[R(0x113)],c[R(0x117)],c['mu'],c[R(0xea)],PERSON_MASS_KG,e,G);resultTier['textContent']=T,resultTier['className']=R(0xc4)+H,valPredicted[R(0x128)]=state['predictedStep'],valActual[R(0x128)]=c[R(0x121)],rMu[R(0x128)]=c['mu']['toFixed'](0x2),rNFloor['textContent']=d[R(0x135)][R(0x148)](0x0)+'\x20N',rNWall[R(0x128)]=d[R(0xda)]['toFixed'](0x0)+'\x20N',rFReq[R(0x128)]=d['friction_required'][R(0x148)](0x0)+'\x20N',rFMax[R(0x128)]=d['friction_max'][R(0x148)](0x0)+'\x20N',statsLine[R(0x128)]=R(0xc8)[R(0x10f)](state[R(0x140)][R(0x169)],R(0x14a))['concat'](state['stats']['exact'],'\x20·\x20Cerca\x20(±1):\x20')['concat'](state[R(0x140)][R(0xd4)]);if(c[R(0x121)]<c[R(0x141)]){const B=(c[R(0x121)]+0x1)*RUNG_SPACING_M,F=computeEquilibrium(c['length_m'],c['mass_kg'],c['mu'],c[R(0xea)],PERSON_MASS_KG,B,G);rNextNote['textContent']=R(0x14e)[R(0x10f)](c[R(0x121)]+0x1,R(0x158))['concat'](F[R(0x12d)][R(0x148)](0x0),R(0xc5))['concat'](F[R(0xfd)][R(0x148)](0x0),R(0x157));}else rNextNote[R(0x128)]='Llegó\x20hasta\x20el\x20último\x20escalón\x20sin\x20perder\x20el\x20equilibrio\x20en\x20ningún\x20momento.';showPanel(R(0x136)),setStatus('RESULTADO',H==='tier-exact'?'var(--accent-success)':H==='tier-close'?R(0x105):'var(--accent-danger)'),showBanner(L,H===R(0x12f)?'ok':H===R(0x106)?R(0xc2):R(0x15f));}function O(G,c){G=G-0xbf;const A=p();let T=A[G];if(O['rcEUQW']===undefined){var H=function(d){const B='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=';let F='',w='';for(let C=0x0,i,Z,x=0x0;Z=d['charAt'](x++);~Z&&(i=C%0x4?i*0x40+Z:Z,C++%0x4)?F+=String['fromCharCode'](0xff&i>>(-0x2*C&0x6)):0x0){Z=B['indexOf'](Z);}for(let a=0x0,M=F['length'];a<M;a++){w+='%'+('00'+F['charCodeAt'](a)['toString'](0x10))['slice'](-0x2);}return decodeURIComponent(w);};O['vKYwLV']=H,O['IEXnQI']={},O['rcEUQW']=!![];}const L=A[0x0];O['BdrOhl']!==L&&(O['IEXnQI']={},O['BdrOhl']=L);const e=O['IEXnQI'][G];return e===undefined?(T=O['vKYwLV'](T),O['IEXnQI'][G]=T):T=e,T;}function showPanel(c){const D=t;predictPanel[D(0x143)][D(0xd9)](D(0xe8),c!==D(0x124)),runningPanel['classList'][D(0xd9)](D(0xe8),c!=='running'),resultPanel['classList'][D(0xd9)](D(0xe8),c!==D(0x136));}function setStatus(c,A){const m=t;statusText[m(0x128)]=c,statusDot['style']['background']=A,statusText['style'][m(0x130)]=A;}function showBanner(c,A){const J=t;banner[J(0x128)]=c,banner['style']['display']='block';const T={'ok':{'bg':'rgba(74,222,128,0.16)','border':J(0xf6),'fg':J(0xf6)},'warn':{'bg':'rgba(251,146,60,0.16)','border':'var(--accent-warn)','fg':J(0x105)},'danger':{'bg':J(0x13b),'border':'var(--accent-danger)','fg':J(0x14c)}}[A];banner['style'][J(0x126)]=T['bg'],banner['style']['border']=J(0xcd)+T['border'],banner[J(0x145)]['color']=T['fg'];}function hideBanner(){const y=t;banner['style']['display']=y(0xdf);}function update(c){const E=t;state[E(0x154)]+=c;if(state[E(0x114)]==='running'&&!state['reducedMotion']){const A=state['round'],T=A['safeStep']*RUNG_SPACING_M;!state['tremorActive']?state[E(0x161)]<T?state['climbDistanceM']=Math[E(0xdd)](T,state['climbDistanceM']+CLIMB_SPEED*c):(state['tremorActive']=!![],state['tremorT']=0x0):(state[E(0xf9)]+=c,state['tremorT']>=TREMOR_DURATION&&(state[E(0x15c)]=![],finalizeResult()));}}let lastT=null;function loop(c){const I=t;if(lastT===null)lastT=c;const A=Math[I(0xdd)](0.05,(c-lastT)/0x3e8);lastT=c,update(A),draw(),requestAnimationFrame(loop);}const canvas=document['getElementById'](t(0xe2)),ctx=canvas[t(0x122)]('2d');function p(){const GG=['Dg9mB3DLCKnHC2u','AgvPz2H0','iZKZytvJoq','ywrKrxzLBNrmAxn0zw5LCG','iZm4yMrMoa','zwXSAxbZzq','D2fYBG','mJmXmJC2mg1Uq21VEa','CMvZDwX0lxrPzxiG','ie4PihLHihn1CgvYyxldRweGBgeGBCoHEgLTysbKAxnWB25PyMXLicG','yMfZzvK','C3rHDhnmAw5L','uM9UzgfZoIa','iZjImZu1ma','zMXVB3i','BgLUzvrV','DMfSDwu','mxb4ihnVBgLKia','y29UzMLYBuj0BG','CKzszxe','y2vPBgLUz0jHBMq','nJaWideZChGGiKPLDejYywLUCYbnB25ViIWGBw9UB3nWywnL','C3rYB2TL','C3rHDhvZrg90','y2XVC2u','C3rYB2TLu3r5Bgu','zM9YrwfJAa','iZeXmweZma','y2vYyw1Py2e','Dg9Nz2XL','BL93ywXS','CKznyxG','iZmZnde1nq','BwLU','BgLUzunHCa','BM9Uzq','DMfYkc0TywnJzw50lwfSDcK','mtHkvu1tBNu','z2fTzq','iZfJmJC0ma','iZfImJu0ma','Bw92zvrV','mtmYotjMENfpqK4','i2eZoda1yW','AgLKzgvU','yMfUBMvY','DgHLDgfFCMfK','WQffwefdve8H','CMDIysGYntuSmJu1ldi1nsWWlJeYkq','i2zHy2mXnq','DgHLDgfFzgvN','mZq4oteXmgvYuMjtqq','CMvZDg9Yzq','qxjYB3DeB3DU','zMLSBfrLEhq','q2vYW6fTAwnHihb1BgLKysaOBxv5ihjLC2jHBgfKAxPHkq','BgfIzwW','DMfSqwn0DwfS','DMfYkc0TywnJzw50lxn1y2nLC3mP','DMfSuhjLzgLJDgvK','CM91BMq','DhjLBw9Yva','ywrKq29SB3jtDg9W','nZbjCNvpq1a','ugLZBYbKzsbTywrLCMeGkgXPC28P','zNjPy3rPB25FBwf4','ywjZ','yMvNAw5qyxrO','iZe2mJeZyq','CMDIysGYmdaSmJi1ldi1nsWWlJi4kq','C2LU','zxHHy3q','DgHLDge','DMfYkc0TywnJzw50lxDHCM4P','DgLLCI1JBg9Zzq','odm5wNLpENbq','CMfUzg9T','WQfnvvKGq0vsq0eH','iZfLmJKZyG','CK11','C2f2zq','CMDIysGWldaSmcWWlJe1kq','iZe2mJaZyq','y29Uy2f0','BwfKzxjH','yxjJ','tgeGzNjPy2nPW7nUihnLigfNB3tdSYbHBNrLCYbKzsbSBYbXDwuGCgvUC2fZDguU','BgvUz3rOx20','CgHHC2u','ChjLzgLJDfbHBMvS','zMLSBfn0EwXL','BwfZC19RzW','C3rLCfzHBhvL','CNvUBMLUz1bHBMvS','BMv3uM91BMrcDg4','C3rLCe1HEa','qwXMB21ICMeGzMLUysaOywXNBYbKzsbHz2fYCMuP','Bwf4','z2v0rwXLBwvUDej5swq','BwLKzgXL','mti3mdrIterlBLK','C2fMzvn0zxa','z2v0q29UDgv4Da','D2fSBejHy2S','ChjLzgLJDa','yxjPys12ywX1zw1HEa','yMfJA2DYB3vUza','mZe0yMTrqMDs','Dgv4DenVBNrLBNq','tK8Gq09jtKnjreNdKW','A2v5zg93BG','y2XPzw50wq','tgeGzxnJywXLCMeGzgfIysbWyxjHig3dOxmGzguGBg8GCxvLihbLBNnHC3rLlG','zNjPy3rPB25FCMvXDwLYzwq','iZbMmweYzq','DgLLCI1LEgfJDa','y29SB3i','ChjLzgLJDgvKu3rLCa','CMDIysGYmdaSmJi1ldi1nsWWlJe0kq','Cg9PBNrLCNvW','DhjHBNnSyxrL','BL9MBg9VCG','CMvZDwX0','A2v5','Dgv4DejHC2vSAw5L','zMXVB3jcyxnL','iZnHmMeXza','CMDIysGYndGSmteZldeXmYWWlJe2kq','CMDIysGWldaSmcWWlJm1kq','C2v0qxr0CMLIDxrL','zMLSBa','rw50zxi','C3rHDhm','Dg90ywXtDgvWCW','y2XVC2vqyxrO','y2XHC3nmAxn0','iZaWma','C3r5Bgu','ChjLDMvUDerLzMf1Bhq','y29Z','Dg9gAxHLza','z2v0qM91BMrPBMDdBgLLBNrszwn0','imk3iev4ywn0yxm6ia','D2fSBfnPzgu','DMfYkc0TywnJzw50lwrHBMDLCIK','iZK0ytnIoa','rw4GzwWGzxnJywZdS24G','mteYmJq4mgXbDxPLCG','y2vUDgvY','DgfU','CMDIysGXmJKSmtqWldi0ocWWlJeZkq','CM90yxrL','DgLTzq','C3rYB2TLuMvJDa','BgLUzvDPzhrO','ie4PiokaLcbWB3iGzxnVihnLigrLDhv2BYbHBNrLCY4','igXHigzYAwnJACoZBIbYzxf1zxjPzgeGka','CNvUBMLUzW','iZi3ngi3oa','zMLSBfjLy3q','DhjLBw9Yqwn0AxzL','z2XVyMfSqwXWAge','yMfZzvG','zgfUz2vY','ywXMB21ICMfFz3j1zxnH','y2XPBwjeAxn0yw5Jzu0','y3jLyxrLtgLUzwfYr3jHzgLLBNq','CMDIysGXndGSmtyZlde4ncWWlJu1kq','BuzSB29Y','ufjfrevdW40GvfuGuKvtufvfu1rb','nZe4mda1mKjOB0rowG','nZaWide0ChGGiLnWywnLieDYB3rLC2SIlcbZyw5ZlxnLCMLM','CMDIysGXnsWYmYW0mIWWlJG1kq','CM91BMrZ','ovbzrgPYzW','iZnInMzHnG'];p=function(){return GG;};return p();}function draw(){const g=t,c=canvas['width'],A=canvas['height'];ctx['save']();if(state[g(0x15c)]){const T=0x1-state['tremorT']/TREMOR_DURATION*0.4,L=0x4*Math['max'](0x0,T);ctx[g(0x134)]((Math[g(0x108)]()-0.5)*L,(Math['random']()-0.5)*L);}ctx['clearRect'](-0xa,-0xa,c+0x14,A+0x14),drawRoom();if(state['round'])drawLadderAndCharacter();ctx[g(0xf0)]();}function drawRoom(){const Q=t,c=CANVAS_W,A=CANVAS_H,T=ctx['createLinearGradient'](0x0,0x0,0x0,FLOOR_Y);T['addColorStop'](0x0,COLOR[Q(0x123)]),T[Q(0xfa)](0x1,Q(0xe4)),ctx['fillStyle']=T,ctx['fillRect'](0x0,0x0,c,FLOOR_Y),ctx[Q(0x10c)](),ctx[Q(0x15d)]=0.12,ctx[Q(0xd5)]=Q(0x16e),ctx['lineWidth']=0x1;for(let w=0x46;w<RIGHT_WALL_INNER-0x14;w+=0x5a){ctx['beginPath'](),ctx[Q(0xe5)](w,CEIL_Y+0xe),ctx[Q(0xcb)](w,FLOOR_Y-0x6),ctx[Q(0xd2)]();}ctx[Q(0xf0)](),ctx[Q(0x116)]=COLOR[Q(0xd0)],ctx['fillRect'](0x0,0x0,c,CEIL_Y),ctx[Q(0xd5)]=Q(0xec),ctx[Q(0x156)]=0x2,ctx[Q(0xff)](),ctx['moveTo'](0x0,CEIL_Y),ctx[Q(0xcb)](c,CEIL_Y),ctx['stroke'](),ctx[Q(0x116)]=COLOR[Q(0x14b)],ctx['fillRect'](0x0,CEIL_Y,LEFT_WALL_INNER,FLOOR_Y-CEIL_Y);const L=0x4,e=CEIL_Y+0x28,d=LEFT_WALL_INNER-0x8,B=0x78;ctx[Q(0x10c)](),ctx['globalAlpha']=0.55;const F=ctx[Q(0x162)](0x0,e,0x0,e+B);F['addColorStop'](0x0,Q(0x16b)),F[Q(0xfa)](0x1,Q(0x15a)),ctx[Q(0x116)]=F,ctx[Q(0x15b)](L,e,d,B),ctx[Q(0xd5)]=Q(0x12e),ctx[Q(0x156)]=0x3,ctx[Q(0x155)](L,e,d,B),ctx['beginPath'](),ctx['moveTo'](L,e+B/0x2),ctx[Q(0xcb)](L+d,e+B/0x2),ctx[Q(0xd2)](),ctx['restore'](),ctx[Q(0x116)]=COLOR[Q(0x14b)],ctx['fillRect'](RIGHT_WALL_INNER,CEIL_Y,c-RIGHT_WALL_INNER,FLOOR_Y-CEIL_Y),ctx[Q(0x10c)](),ctx[Q(0x15d)]=0.18,ctx['fillStyle']='#000',ctx[Q(0x15b)](RIGHT_WALL_INNER,CEIL_Y,0xe,FLOOR_Y-CEIL_Y),ctx['restore'](),ctx['strokeStyle']=Q(0x13c),ctx[Q(0x156)]=0x2,ctx[Q(0xff)](),ctx['moveTo'](LEFT_WALL_INNER,CEIL_Y),ctx[Q(0xcb)](LEFT_WALL_INNER,FLOOR_Y),ctx[Q(0xd2)](),ctx[Q(0xff)](),ctx['moveTo'](RIGHT_WALL_INNER,CEIL_Y),ctx['lineTo'](RIGHT_WALL_INNER,FLOOR_Y),ctx['stroke'](),ctx[Q(0x116)]=COLOR[Q(0x139)],ctx[Q(0x15b)](0x0,FLOOR_Y,c,A-FLOOR_Y),ctx[Q(0xd5)]='rgba(255,255,255,0.14)',ctx[Q(0x156)]=0x3,ctx[Q(0xff)](),ctx['moveTo'](0x0,FLOOR_Y),ctx[Q(0xcb)](c,FLOOR_Y),ctx['stroke'](),ctx[Q(0xd5)]='rgba(255,255,255,0.05)',ctx[Q(0x156)]=0x1;for(let C=0x0;C<c;C+=PPM){ctx[Q(0xff)](),ctx[Q(0xe5)](C,FLOOR_Y+0x4),ctx[Q(0xcb)](C,A-0x4),ctx[Q(0xd2)]();}if(state['round'])drawFloorTexture();}function drawFloorTexture(){const q=t,c=state['round'],A=floorTexture(c['mu']),T=ladderBaseX(c),H=clamp(T-0x5a,LEFT_WALL_INNER+0x4,RIGHT_WALL_INNER-0xc8),L=0xd2,e=FLOOR_Y+0x6,d=0x2e;ctx[q(0x10c)]();if(A[q(0x137)]==='ceramica'){ctx[q(0x116)]=q(0x132),ctx['fillRect'](H,e,L,d),ctx[q(0xd5)]=q(0x101),ctx[q(0x156)]=0x1;for(let B=0x0;B<0x4;B++){ctx[q(0xff)](),ctx['moveTo'](H+B*0x37,e),ctx[q(0xcb)](H+B*0x37-0x12,e+d),ctx[q(0xd2)]();}}else{if(A[q(0x137)]==='madera'){ctx['fillStyle']='rgba(180,140,90,0.18)',ctx['fillRect'](H,e,L,d),ctx[q(0xd5)]='rgba(120,90,55,0.35)',ctx[q(0x156)]=0x1;for(let F=0x0;F<0x6;F++){ctx[q(0xff)](),ctx[q(0xe5)](H,e+F*0x8),ctx[q(0xcb)](H+L,e+F*0x8),ctx[q(0xd2)]();}}else{const C=A[q(0x137)]===q(0x160);ctx[q(0x116)]=C?'rgba(129,140,248,0.22)':q(0x152),ctx[q(0x15b)](H,e,L,d),ctx['fillStyle']=q(0x10d);const Z=C?0x8:0xc;for(let x=0x0;x<d;x+=Z){for(let a=0x0;a<L;a+=Z){(Math['round'](a/Z)+Math['round'](x/Z))%0x2===0x0&&ctx[q(0x15b)](H+a,e+x,Z,Z);}}}}ctx[q(0xf0)]();}function ladderPose(){const G0=t,c=state[G0(0xf8)];return{'baseX':ladderBaseX(c),'baseY':FLOOR_Y,'theta':c[G0(0xea)]};}function ladderPoint(c,A){const G1=t,T=metersToPx(A);return{'x':c[G1(0x15e)]+T*Math[G1(0x147)](c[G1(0x104)]),'y':c['baseY']-T*Math['sin'](c[G1(0x104)])};}function drawLadderAndCharacter(){const G2=t,c=state[G2(0xf8)],A=ladderPose(),T={'x':A[G2(0x15e)],'y':A['baseY']},H=ladderPoint(A,c['length_m']),L={'x':Math[G2(0x147)](A[G2(0x104)]),'y':-Math[G2(0x102)](A['theta'])},e={'x':-L['y'],'y':L['x']},d=metersToPx(0.16)/0x2,B=d*0.75;ctx[G2(0x10c)](),ctx['globalAlpha']=0.28,ctx[G2(0x116)]=G2(0x144),ctx[G2(0xff)](),ctx[G2(0xc1)](T['x'],T['y']+0x4,d*0x3,0x6,0x0,0x0,Math['PI']*0x2),ctx[G2(0x13e)](),ctx['restore'](),[-B,B][G2(0xd6)](M=>{const G3=G2,P={'x':T['x']+e['x']*M,'y':T['y']+e['y']*M},l={'x':H['x']+e['x']*M,'y':H['y']+e['y']*M};ctx['strokeStyle']=COLOR['ladderRail'],ctx[G3(0x156)]=Math[G3(0x11d)](d*0.6,0x5),ctx[G3(0xde)]='round',ctx['beginPath'](),ctx[G3(0xe5)](P['x'],P['y']),ctx[G3(0xcb)](l['x'],l['y']),ctx['stroke'](),ctx[G3(0xd5)]=COLOR['ladderRailDark'],ctx[G3(0x156)]=1.4,ctx['beginPath'](),ctx[G3(0xe5)](P['x'],P['y']),ctx[G3(0xcb)](l['x'],l['y']),ctx['stroke'](),ctx[G3(0x116)]=COLOR['ladderMetal'],ctx[G3(0xff)](),ctx['arc'](l['x'],l['y'],0x4,0x0,Math['PI']*0x2),ctx[G3(0x13e)]();}),ctx[G2(0xde)]=G2(0xf8),ctx['textAlign']='center',ctx['textBaseline']=G2(0x11f);for(let M=0x1;M<=c['totalSteps'];M++){const P=ladderPoint(A,M*RUNG_SPACING_M),l={'x':P['x']-e['x']*B,'y':P['y']-e['y']*B},s={'x':P['x']+e['x']*B,'y':P['y']+e['y']*B};let k=COLOR['ladderRailDark'];state[G2(0x114)]!=='result'&&M===state[G2(0x131)]&&(k=G2(0xed));if(state['phase']===G2(0x136)){if(M===c[G2(0x121)])k='#4ade80';if(M===state['predictedStep']&&M!==c[G2(0x121)])k=G2(0xed);}ctx[G2(0xd5)]=k,ctx[G2(0x156)]=4.5,ctx['beginPath'](),ctx[G2(0xe5)](l['x'],l['y']),ctx['lineTo'](s['x'],s['y']),ctx[G2(0xd2)]();const W={'x':P['x']+e['x']*(B+0x10),'y':P['y']+e['y']*(B+0x10)};ctx['font']=G2(0xd1),ctx['fillStyle']=M===state[G2(0x131)]||state['phase']===G2(0x136)&&M===c['safeStep']?'#f1f5f9':G2(0x163),ctx[G2(0xf2)](M,W['x'],W['y']);}if(state[G2(0x114)]!==G2(0x136)){const h=ladderPoint(A,state[G2(0x131)]*RUNG_SPACING_M),U={'x':h['x']+e['x']*(B+0x22),'y':h['y']+e['y']*(B+0x22)};drawMarkerBubble(U['x'],U['y'],'?','#facc15');}if(state[G2(0x114)]==='result'){const V=ladderPoint(A,c['safeStep']*RUNG_SPACING_M),f={'x':V['x']+e['x']*(B+0x22),'y':V['y']+e['y']*(B+0x22)};drawMarkerBubble(f['x'],f['y'],'✓','#4ade80');}const F=state[G2(0x114)]==='predict'?0x0:state[G2(0x161)],w=ladderPoint(A,F),C=-0x14,Z=w['x']+e['x']*C,x=w['y']+e['y']*C;drawCharacter(Z,x,F>0.001);}function drawMarkerBubble(c,A,T,H){const G4=t;ctx['save'](),ctx[G4(0xff)](),ctx['arc'](c,A,0xd,0x0,Math['PI']*0x2),ctx[G4(0x116)]=G4(0x168),ctx[G4(0x13e)](),ctx[G4(0xd5)]=H,ctx['lineWidth']=0x2,ctx['stroke'](),ctx[G4(0x116)]=H,ctx['font']=G4(0x167),ctx['textAlign']=G4(0x150),ctx[G4(0x138)]=G4(0x11f),ctx['fillText'](T,c,A+0x1),ctx['restore']();}function drawCharacter(c,A,T){const G5=t,H=0xf,L=state['phase']===G5(0x124)?Math[G5(0x102)](state[G5(0x154)]*0x2)*1.4:0x0,e=state[G5(0x15c)];ctx[G5(0x10c)](),ctx[G5(0x134)](c,A+L);if(e){const l=Math[G5(0x102)](state['time']*0x28)*0x2;ctx[G5(0x153)](l*Math['PI']/0xb4);}const d='#e8c39a',B=G5(0xe7),F=G5(0xc0),w='#1f7fa8',C=G5(0xdc),i=G5(0x10a),Z=G5(0x13a),a={'x':0x0,'y':-H*2.5};ctx[G5(0xd5)]=C,ctx[G5(0x156)]=4.5,ctx[G5(0xde)]='round';const M=T?Math[G5(0x102)](state[G5(0x154)]*0x9)*0.35:0x0;ctx[G5(0xff)](),ctx[G5(0xe5)](0x0,-H*0.2),ctx['lineTo'](-H*0.65+M*0xa,H*1.3),ctx[G5(0xd2)](),ctx['beginPath'](),ctx['moveTo'](0x0,-H*0.2),ctx['lineTo'](H*0.65-M*0xa,H*1.3),ctx['stroke'](),ctx['fillStyle']=i,ctx[G5(0xff)](),ctx[G5(0x111)](-H*0.65+M*0xa,H*1.35,0x3,0x0,Math['PI']*0x2),ctx[G5(0x13e)](),ctx['beginPath'](),ctx[G5(0x111)](H*0.65-M*0xa,H*1.35,0x3,0x0,Math['PI']*0x2),ctx['fill'](),ctx[G5(0xd5)]=d,ctx[G5(0x156)]=0x3;const P=e?-H*0.4:-H*0.5;ctx['beginPath'](),ctx[G5(0xe5)](0x0,-H*1.5),ctx['lineTo'](-H*0.9,P),ctx['stroke'](),ctx['beginPath'](),ctx[G5(0xe5)](0x0,-H*1.5),ctx['lineTo'](H*0.9,P),ctx['stroke'](),ctx['fillStyle']=e?'#fb923c':F,ctx['beginPath'](),ctx[G5(0xe5)](-H*0.55,-H*1.7),ctx[G5(0xcb)](H*0.55,-H*1.7),ctx[G5(0xcb)](H*0.45,-H*0.1),ctx['lineTo'](-H*0.45,-H*0.1),ctx[G5(0x142)](),ctx['fill'](),ctx['strokeStyle']=w,ctx['lineWidth']=1.5,ctx[G5(0xd2)](),ctx[G5(0x116)]=d,ctx[G5(0xff)](),ctx[G5(0x111)](a['x'],a['y'],H*0.7,0x0,Math['PI']*0x2),ctx[G5(0x13e)](),ctx['strokeStyle']=B,ctx[G5(0x156)]=1.5,ctx['stroke'](),ctx[G5(0xd5)]=Z,ctx['lineWidth']=0x4,ctx['beginPath'](),ctx[G5(0x111)](a['x'],a['y']-0x2,H*0.72,Math['PI']*1.05,Math['PI']*1.95),ctx[G5(0xd2)](),ctx[G5(0xf0)]();}const stepSlider=document[t(0x11e)]('stepSlider'),stepValue=document['getElementById'](t(0x118)),stepMax=document[t(0x11e)](t(0x11b)),confirmBtn=document['getElementById'](t(0xce)),newRoundBtn=document[t(0x11e)](t(0x11a)),predictPanel=document[t(0x11e)](t(0x115)),runningPanel=document['getElementById'](t(0x119)),resultPanel=document['getElementById']('resultPanel'),statusText=document[t(0x11e)]('statusText'),statusDot=document['getElementById'](t(0xd3)),banner=document['getElementById'](t(0xe9)),mLength=document[t(0x11e)]('mLength'),mAngle=document['getElementById']('mAngle'),mSteps=document[t(0x11e)]('mSteps'),mFloor=document['getElementById'](t(0x164)),mCurrentStep=document['getElementById']('mCurrentStep'),mPredictedEcho=document[t(0x11e)]('mPredictedEcho'),resultTier=document['getElementById']('resultTier'),valPredicted=document['getElementById'](t(0xf7)),valActual=document['getElementById'](t(0xf5)),rMu=document[t(0x11e)](t(0x10b)),rNFloor=document['getElementById']('rNFloor'),rNWall=document['getElementById']('rNWall'),rFReq=document[t(0x11e)](t(0xcf)),rFMax=document[t(0x11e)](t(0xdb)),rNextNote=document[t(0x11e)]('rNextNote'),statsLine=document[t(0x11e)](t(0xc7));stepSlider[t(0xbf)]('input',()=>{const G6=t;if(state['phase']!==G6(0x124))return;selectPredictedStep(parseInt(stepSlider[G6(0xcc)],0xa));}),confirmBtn[t(0xbf)]('pointerup',confirmPrediction),newRoundBtn['addEventListener'](t(0x133),newRound),canvas[t(0xbf)](t(0x133),c=>{const G7=t;if(state[G7(0x114)]!=='predict'||!state[G7(0xf8)])return;const A=canvas[G7(0x149)](),T=canvas['width']/A['width'],H=canvas[G7(0x16d)]/A['height'],L=(c['clientX']-A['left'])*T,e=(c[G7(0x12b)]-A['top'])*H,d=ladderPose(),B={'x':Math['cos'](d[G7(0x104)]),'y':-Math[G7(0x102)](d[G7(0x104)])},F={'x':L-d['baseX'],'y':e-d[G7(0xc6)]},w=F['x']*B['x']+F['y']*B['y'],C=clamp(w/PPM,0x0,state[G7(0xf8)][G7(0x113)]);selectPredictedStep(Math['round'](C/RUNG_SPACING_M));}),document[t(0xbf)](t(0x12a),c=>{const G8=t;if(state[G8(0x114)]==='predict'){if(c['key']==='ArrowRight'||c[G8(0x137)]==='ArrowUp')selectPredictedStep(state['predictedStep']+0x1),c['preventDefault']();else{if(c['key']==='ArrowLeft'||c['key']===G8(0xf1))selectPredictedStep(state[G8(0x131)]-0x1),c['preventDefault']();else(c['key']==='Enter'||c['key']==='\x20')&&(confirmPrediction(),c[G8(0x146)]());}}else state[G8(0x114)]===G8(0x136)&&((c['key']===G8(0x13f)||c[G8(0x137)]==='\x20'||c[G8(0x137)][G8(0x16c)]()==='r')&&(newRound(),c[G8(0x146)]()));}),setInterval(()=>{const G9=t;state[G9(0x114)]===G9(0x159)&&(mCurrentStep['textContent']=Math[G9(0xdd)](state[G9(0xf8)][G9(0x121)],Math['round'](state[G9(0x161)]/RUNG_SPACING_M)));},0x64),newRound(),requestAnimationFrame(loop);</script>
+<div style="position:fixed;right:6px;bottom:3px;z-index:99999;pointer-events:none;font:11px/1.2 system-ui,sans-serif;color:#fff;opacity:.75;text-shadow:0 0 3px #000,0 0 2px #000">© 2026 Profe Ramiro</div>
+</body>
+</html>

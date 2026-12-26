@@ -1,0 +1,209 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<!-- © 2026 Profe Ramiro (proferamiro.com.ar). Todos los derechos reservados. Prohibido copiar, modificar o volver a publicar sin permiso. -->
+<meta name="author" content="Profe Ramiro">
+<meta name="copyright" content="© 2026 Profe Ramiro">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Calor y Equilibrio Térmico</title>
+<style>
+* , *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg-top: #c9915a;
+  --bg-bottom: #a8703e;
+  --panel-bg: rgba(255, 248, 238, 0.94);
+  --panel-border: #c9915a;
+  --text: #2c2117;
+  --text-light: #fff8ee;
+  --accent: #e8622c;
+}
+body {
+  background: linear-gradient(180deg, var(--bg-top), var(--bg-bottom));
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--text);
+  padding: 12px;
+  touch-action: none;
+}
+#game-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  max-width: 1200px;
+  width: 100%;
+  align-items: flex-start;
+  justify-content: center;
+}
+#game-canvas {
+  background: #00000010;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  width: min(100%, 720px);
+  height: auto;
+  aspect-ratio: 960 / 640;
+  touch-action: none;
+  flex: 1 1 480px;
+}
+#hud {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 0 1 240px;
+  min-width: 220px;
+}
+.panel {
+  background: var(--panel-bg);
+  border: 2px solid var(--panel-border);
+  border-radius: 12px;
+  padding: 12px;
+}
+.panel-thermo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.thermo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.thermo-tube {
+  width: 20px;
+  height: 90px;
+  border-radius: 10px;
+  background: #ffffffaa;
+  border: 2px solid #8a8a8a;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+.thermo-fill {
+  width: 100%;
+  height: 40%;
+  transition: height 0.15s linear, background 0.3s linear;
+}
+.thermo-bulb {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #5bb8d4;
+  margin-top: -6px;
+  border: 2px solid #8a8a8a;
+}
+.thermo-readout {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.hud-temp {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+.state-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-light);
+  background: #888;
+  width: fit-content;
+}
+.state-EQUILIBRIO { background: #4caf7d; }
+.state-CALENTANDO { background: #e8622c; }
+.state-ENFRIANDO { background: #5bb8d4; }
+.state-DERRITIENDO_HIELO { background: #4fb3d9; }
+.info-row {
+  font-size: 0.95rem;
+  margin-bottom: 6px;
+}
+.formula {
+  margin-top: 6px;
+  font-family: "Cambria Math", Georgia, serif;
+  font-size: 0.9rem;
+  color: var(--accent);
+  min-height: 1.2em;
+}
+.panel-objectives ul {
+  list-style: none;
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.objective {
+  font-size: 0.9rem;
+  opacity: 0.55;
+}
+.objective.done {
+  opacity: 1;
+  color: #2f8a5c;
+  font-weight: 600;
+}
+.panel-controls {
+  display: flex;
+  gap: 8px;
+}
+.panel-controls button {
+  flex: 1;
+  padding: 10px 8px;
+  border-radius: 8px;
+  border: 2px solid var(--panel-border);
+  background: var(--text-light);
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.panel-controls button:active {
+  transform: translateY(1px);
+}
+@media (max-width: 640px) {
+  #hud { flex-direction: row; flex-wrap: wrap; flex: 1 1 100%; }
+  .panel { flex: 1 1 45%; }
+}
+</style>
+</head>
+<body>
+<div id="game-container">
+  <canvas id="game-canvas"></canvas>
+
+  <div id="hud">
+    <div class="panel panel-thermo">
+      <div class="thermo">
+        <div class="thermo-tube"><div id="thermo-fill" class="thermo-fill"></div></div>
+        <div class="thermo-bulb"></div>
+      </div>
+      <div class="thermo-readout">
+        <div id="hud-temp" class="hud-temp">22.0°C</div>
+        <div id="hud-state" class="state-badge">—</div>
+      </div>
+    </div>
+
+    <div class="panel panel-info">
+      <div class="info-row">💧 agua: <span id="hud-masaAgua">1.00 kg</span></div>
+      <div class="info-row">🧊 hielo: <span id="hud-masaHielo">0.00 kg</span></div>
+      <div id="hud-formula" class="formula"></div>
+    </div>
+
+    <div class="panel panel-objectives">
+      <strong>Desafíos</strong>
+      <ul id="hud-objectives"></ul>
+    </div>
+
+    <div class="panel panel-controls">
+      <button id="btn-equilibrio">Ir al equilibrio</button>
+      <button id="btn-reset">Reiniciar</button>
+    </div>
+  </div>
+</div>
+
+<script>const z=t;(function(n,L){const g=t,s=n();while(!![]){try{const X=-parseInt(g(0x1ad))/0x1+-parseInt(g(0x1bf))/0x2*(-parseInt(g(0x1b0))/0x3)+-parseInt(g(0x1d5))/0x4+parseInt(g(0x22c))/0x5+parseInt(g(0x215))/0x6*(-parseInt(g(0x271))/0x7)+parseInt(g(0x226))/0x8+parseInt(g(0x230))/0x9*(parseInt(g(0x266))/0xa);if(X===L)break;else s['push'](s['shift']());}catch(Y){s['push'](s['shift']());}}}(h,0x79c7c));class EventBusClass{constructor(){this['_listeners']=new Map();}['on'](n,L){const N=t;if(!this[N(0x1eb)][N(0x1d1)](n))this['_listeners'][N(0x18f)](n,new Set());return this[N(0x1eb)][N(0x239)](n)[N(0x1b2)](L),()=>this[N(0x1e2)](n,L);}[z(0x1e2)](n,L){const D=z;this['_listeners'][D(0x239)](n)?.[D(0x1ec)](L);}[z(0x1f0)](n,L){const V=z;this['_listeners'][V(0x239)](n)?.['forEach'](s=>s(L));}[z(0x1d6)](n,L){const s=X=>{const P=t;this[P(0x1e2)](n,s),L(X);};this['on'](n,s);}['clear'](n){const m=z;if(n)this['_listeners'][m(0x1ec)](n);else this[m(0x1eb)][m(0x1ee)]();}}const EventBus=new EventBusClass(),EVENTS={'THERMAL_UPDATE':'thermal:update','ICE_ADDED':'ice:added','HORNALLA_TOGGLE':z(0x1ef),'STATE_CHANGED':z(0x23c)};class StateMachine{constructor(n=null){const k=z;this[k(0x268)]=n,this['_states']=new Map(),this[k(0x1d7)]=null;}['addState'](n,{onEnter:L,onUpdate:s,onExit:X}={}){const F=z;return this['_states'][F(0x18f)](n,{'onEnter':L,'onUpdate':s,'onExit':X}),this;}['transition'](n){const a=z;if(n===this['_current'])return;if(!this[a(0x213)]['has'](n))return;this['_current']!==null&&this[a(0x213)][a(0x239)](this[a(0x1d7)])?.[a(0x1bc)]?.[a(0x191)](this[a(0x268)]),this[a(0x1d7)]=n,this[a(0x213)][a(0x239)](n)?.[a(0x27a)]?.[a(0x191)](this['_owner']);}['update'](n){const G=z;if(this['_current']===null)return;this['_states']['get'](this['_current'])?.[G(0x1a4)]?.['call'](this[G(0x268)],n);}get['state'](){const I=z;return this[I(0x1d7)];}['is'](n){return this['_current']===n;}}class GameLoop{constructor({fixedHz:fixedHz=0x3c,maxFrameTime:maxFrameTime=0.1}={}){const W=z;this[W(0x1dc)]=0x1/fixedHz,this['maxFrameTime']=maxFrameTime,this[W(0x1bb)]=![],this[W(0x1e7)]=0x0,this[W(0x1c9)]=null,this['_rafId']=null,this['onFixed']=null,this[W(0x28b)]=null;}['start'](){const n=L=>{const p=t;this['_rafId']=requestAnimationFrame(n);if(this['paused']){this[p(0x1c9)]=L;return;}if(this[p(0x1c9)]===null)this[p(0x1c9)]=L;const s=Math['min']((L-this[p(0x1c9)])/0x3e8,this[p(0x278)]);this[p(0x1c9)]=L,this[p(0x1e7)]+=s;while(this['_accumulator']>=this[p(0x1dc)]){this[p(0x264)]?.(this['fixedDt']),this['_accumulator']-=this['fixedDt'];}const X=this[p(0x1e7)]/this[p(0x1dc)];this[p(0x28b)]?.(X);};this['_rafId']=requestAnimationFrame(n);}[z(0x210)](){const v=z;if(this[v(0x240)]!==null)cancelAnimationFrame(this['_rafId']);this[v(0x240)]=null,this[v(0x1c9)]=null,this[v(0x1e7)]=0x0;}['pause'](){const K=z;this[K(0x1bb)]=!![];}[z(0x19b)](){const M=z;this['paused']=![],this[M(0x1c9)]=null;}}function distance(n,L){const H=z;return Math[H(0x19a)](n['x']-L['x'],n['y']-L['y']);}function pointInRect(n,L){const u=z;return n['x']>=L['x']&&n['x']<=L['x']+L[u(0x289)]&&n['y']>=L['y']&&n['y']<=L['y']+L['height'];}function pointInCircle(n,L){const i=z;return distance(n,L['center'])<=L[i(0x277)];}function pointInZone(n,L){const C=z;if(!L)return![];if(typeof L==='function')return!!L(n);if(L[C(0x277)]!=null&&L['center']!=null)return pointInCircle(n,L);return pointInRect(n,L);}const C_AGUA=0x105a,C_HIELO=0x82a,L_FUSION=0x518b0,L_VAPORIZACION=0x227c20,POTENCIA_FUENTE=0x5dc,TEMP_AMBIENTE=0x16,K_NEWTON=0.02,TEMP_HIELO_INICIAL=-0xa,MASA_INCREMENTO_HIELO=0.05,MASA_AGUA_INICIAL=0x1,TEMP_EBULLICION=0x64,FRACCION_POTENCIA_EVAPORACION=0.3,CONDUCTANCIA_HIELO_AGUA=0xe6,TEMP_MIN_AGUA=0x0,UMBRAL_ESTABILIDAD=0.01,UMBRAL_ESTABILIDAD_MASA=0.000001,PASOS_ESTABLES_REQUERIDOS=0xf,MAX_PASOS_FASTFORWARD=0x30d40,UMBRAL_EQUILIBRIO_FSM=0.5;function calorSensible(n,L,s){return n*L*s;}function calorParaCalentarYFundir(n,L,s,X){return n*L*s+n*X;}function temperaturaEquilibrio(n,L,s,X){const Y=n+s;if(Y<=0x0)return 0x0;return(n*L+s*X)/Y;}class ThermalEngine{constructor(n={}){const R=z;this[R(0x284)]=n['tempAgua']??TEMP_AMBIENTE,this[R(0x190)]=n['tempHielo']??TEMP_HIELO_INICIAL,this[R(0x209)]=n[R(0x209)]??MASA_AGUA_INICIAL,this['masaHielo']=n[R(0x1cd)]??0x0,this[R(0x222)]=n[R(0x222)]??![],this[R(0x19f)]=![];}[z(0x242)]({mass:mass=MASA_INCREMENTO_HIELO,temp:temp=TEMP_HIELO_INICIAL}={}){const Z=z;this[Z(0x190)]=this[Z(0x1cd)]>0x0?temperaturaEquilibrio(this['masaHielo'],this['tempHielo'],mass,temp):temp,this[Z(0x1cd)]+=mass,EventBus['emit'](EVENTS['ICE_ADDED'],this['getSnapshot']());}['setHornalla'](n){const o=z;if(this[o(0x222)]===n)return;this[o(0x222)]=n,EventBus[o(0x1f0)](EVENTS[o(0x224)],{'on':n});}[z(0x21c)](n,{silent:silent=![],skipNewton:skipNewton=![]}={}){const A=z;if(this[A(0x1cd)]>0x0)this['fuenteOn']?this['_calentamientoActivoConHielo'](n):this[A(0x20b)](n);else{if(this['fuenteOn'])this[A(0x251)](POTENCIA_FUENTE*n),this[A(0x219)](n);else!skipNewton&&this[A(0x1ed)](n);}this[A(0x1a7)](),this[A(0x19f)]=this[A(0x209)]>0x0&&this[A(0x284)]>=TEMP_EBULLICION,!silent&&EventBus[A(0x1f0)](EVENTS['THERMAL_UPDATE'],this['getSnapshot']());}['_calentamientoActivoConHielo'](n){const J=z;let L=POTENCIA_FUENTE*n;L=this['_calentarHieloHastaCero'](L),this['masaHielo']>0x0&&L>0x0&&(L=this[J(0x26d)](L)),this['masaHielo']<=0x0&&L>0x0&&this[J(0x251)](L);}[z(0x20b)](n){const S=z;if(this[S(0x209)]<=0x0||this['tempAgua']<=0x0)return;let L=CONDUCTANCIA_HIELO_AGUA*this['tempAgua']*n;const s=this['masaAgua']*C_AGUA*this['tempAgua'];L=Math['min'](L,Math[S(0x247)](s,0x0));if(L<=0x0)return;let X=this['_calentarHieloHastaCero'](L);this['masaHielo']>0x0&&X>0x0&&(X=this['_fundirHielo'](X));const Y=L-X;Y>0x0&&(this[S(0x284)]-=Y/(this[S(0x209)]*C_AGUA));}['_calentarHieloHastaCero'](n){const Q=z;if(this['masaHielo']<=0x0||this[Q(0x190)]>=0x0||n<=0x0)return n;const L=this['masaHielo']*C_HIELO*(0x0-this[Q(0x190)]),s=Math['min'](n,L);return this['tempHielo']+=s/(this[Q(0x1cd)]*C_HIELO),n-s;}['_fundirHielo'](n){const T=z;if(this[T(0x1cd)]<=0x0||this[T(0x190)]<0x0||n<=0x0)return n;const L=this[T(0x1cd)]*L_FUSION,s=Math[T(0x1c2)](n,L),X=s/L_FUSION,Y=this[T(0x209)]+X;return this['tempAgua']=Y>0x0?this[T(0x209)]*this['tempAgua']/Y:this[T(0x284)],this[T(0x209)]=Y,this[T(0x1cd)]-=X,this[T(0x1cd)]<=1e-9&&(this[T(0x1cd)]=0x0,this[T(0x190)]=0x0),n-s;}['_heatWater'](n){const j=z;if(this['masaAgua']<=0x0||n<=0x0)return;this['tempAgua']+=n/(this[j(0x209)]*C_AGUA);}['_enfriamientoNewton'](n){const E=z;if(this[E(0x209)]<=0x0)return;this[E(0x284)]+=-K_NEWTON*(this[E(0x284)]-TEMP_AMBIENTE)*n;}[z(0x219)](n){const q=z;if(!this['fuenteOn']||this['tempAgua']<TEMP_EBULLICION||this['masaAgua']<=0x0)return;const L=POTENCIA_FUENTE*n*FRACCION_POTENCIA_EVAPORACION;this['masaAgua']-=L/L_VAPORIZACION,this[q(0x209)]<=0x0&&(this[q(0x209)]=0x0,this['setHornalla'](![]));}[z(0x1a7)](){const e=z;this[e(0x209)]>0x0&&(this['tempAgua']=Math['min'](Math[e(0x247)](this['tempAgua'],TEMP_MIN_AGUA),TEMP_EBULLICION));this['masaHielo']>0x0?this[e(0x190)]=Math['min'](this['tempHielo'],0x0):this[e(0x1cd)]=0x0;if(this['masaAgua']<=1e-9)this[e(0x209)]=0x0;}[z(0x1a3)]({fixedDt:fixedDt=0x1/0x3c,umbral:umbral=UMBRAL_ESTABILIDAD,pasosEstablesRequeridos:pasosEstablesRequeridos=PASOS_ESTABLES_REQUERIDOS,maxPasos:maxPasos=MAX_PASOS_FASTFORWARD,skipNewton:skipNewton=!![]}={}){const h0=z;let n=0x0,L=0x0,s={'tempAgua':this['tempAgua'],'tempHielo':this[h0(0x190)],'masaHielo':this['masaHielo'],'masaAgua':this[h0(0x209)]};while(n<maxPasos){this['update'](fixedDt,{'silent':!![],'skipNewton':skipNewton}),n++,L++;if(this[h0(0x222)]&&this['masaHielo']===0x0&&this['tempAgua']>=TEMP_EBULLICION)break;if(L<pasosEstablesRequeridos)continue;const Y=Math['max'](Math[h0(0x276)](this[h0(0x284)]-s[h0(0x284)]),Math['abs'](this[h0(0x190)]-s[h0(0x190)])),O=Math[h0(0x247)](Math[h0(0x276)](this[h0(0x1cd)]-s[h0(0x1cd)]),Math[h0(0x276)](this[h0(0x209)]-s['masaAgua']));if(Y<umbral&&O<UMBRAL_ESTABILIDAD_MASA)break;s={'tempAgua':this[h0(0x284)],'tempHielo':this[h0(0x190)],'masaHielo':this[h0(0x1cd)],'masaAgua':this['masaAgua']},L=0x0;}const X=this[h0(0x189)]();return EventBus[h0(0x1f0)](EVENTS[h0(0x25f)],X),{'pasosSimulados':n,'snapshot':X};}[z(0x189)](){const h1=z;return{'temperatura':this['masaAgua']>0x0?this['tempAgua']:this['tempHielo'],'tempAgua':this[h1(0x284)],'tempHielo':this[h1(0x190)],'masaAgua':this['masaAgua'],'masaHielo':this['masaHielo'],'fuenteOn':this['fuenteOn'],'hayVapor':this[h1(0x19f)]};}}const THERMAL_STATES={'EQUILIBRIO':z(0x233),'CALENTANDO':z(0x1cf),'ENFRIANDO':z(0x270),'DERRITIENDO_HIELO':z(0x1fc)};class ThermalFSM{constructor(){const h2=z;this[h2(0x1c8)]=new StateMachine(this),this[h2(0x1c8)][h2(0x1de)](THERMAL_STATES['EQUILIBRIO'])['addState'](THERMAL_STATES['CALENTANDO'])[h2(0x1de)](THERMAL_STATES[h2(0x270)])[h2(0x1de)](THERMAL_STATES[h2(0x1fc)]),this['_sm'][h2(0x1a0)](THERMAL_STATES[h2(0x233)]),this[h2(0x241)]=EventBus['on'](EVENTS['THERMAL_UPDATE'],n=>this['evaluate'](n));}[z(0x1a1)](n){const h3=z,L=this['_sm']['state'],s=this[h3(0x1cc)](n);this['_sm'][h3(0x1a0)](s),this['_sm'][h3(0x227)]!==L&&EventBus[h3(0x1f0)](EVENTS[h3(0x256)],{'from':L,'to':this['_sm']['state']});}[z(0x1cc)]({masaHielo:n,fuenteOn:L,tempAgua:s}){const h4=z;if(n>0x0)return THERMAL_STATES[h4(0x1fc)];if(L)return THERMAL_STATES[h4(0x1cf)];const X=s-TEMP_AMBIENTE;if(Math['abs'](X)<=UMBRAL_EQUILIBRIO_FSM)return THERMAL_STATES['EQUILIBRIO'];return X>0x0?THERMAL_STATES['ENFRIANDO']:THERMAL_STATES['CALENTANDO'];}get[z(0x227)](){return this['_sm']['state'];}['destroy'](){const h5=z;this[h5(0x241)]?.();}}class InteractionController{constructor(n,L={}){const h6=z;this[h6(0x20e)]=n,this['bowlZone']=L[h6(0x1c6)]??null,this[h6(0x21f)]=L['heatZone']??null,this['homeZone']=L[h6(0x1d9)]??null,this[h6(0x1d3)]=![],this[h6(0x272)]=![],this[h6(0x1f8)]=![];}[z(0x1be)]({bowlZone:n,heatZone:L,homeZone:s}={}){const h7=z;if(n!==undefined)this['bowlZone']=n;if(L!==undefined)this['heatZone']=L;if(s!==undefined)this[h7(0x1d9)]=s;}[z(0x24e)](){const h8=z;this[h8(0x1d3)]=!![];}[z(0x187)](n){const h9=z,L=this['_draggingIce'];this[h9(0x1d3)]=![];if(!L)return{'added':![]};const s=pointInZone(n,this['bowlZone']);if(s)this[h9(0x20e)]['addIce']();return{'added':s};}[z(0x261)](){const hh=z;this[hh(0x272)]=!![],this[hh(0x1f8)]=this[hh(0x20e)][hh(0x222)];}[z(0x221)](n){const ht=z;if(!this['_draggingContainer'])return;const L=pointInZone(n,this[ht(0x21f)]);L!==this[ht(0x1f8)]&&(this['_containerInHeatZone']=L,this[ht(0x20e)]['setHornalla'](L));}['endContainerDrag'](n){const hn=z,L=this['_draggingContainer'];this['_draggingContainer']=![];if(!L)return{'inHeatZone':![],'inHomeZone':![],'shouldReturnHome':![]};const s=pointInZone(n,this[hn(0x21f)]),X=pointInZone(n,this[hn(0x1d9)]),Y=!s&&!X;return Y&&(this['engine'][hn(0x197)](![]),this[hn(0x1f8)]=![]),{'inHeatZone':s,'inHomeZone':X,'shouldReturnHome':Y};}}function t(n,L){n=n-0x186;const s=h();let X=s[n];if(t['pLIRSt']===undefined){var Y=function(b){const B='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=';let d='',l='';for(let c=0x0,r,f,U=0x0;f=b['charAt'](U++);~f&&(r=c%0x4?r*0x40+f:f,c++%0x4)?d+=String['fromCharCode'](0xff&r>>(-0x2*c&0x6)):0x0){f=B['indexOf'](f);}for(let g=0x0,N=d['length'];g<N;g++){l+='%'+('00'+d['charCodeAt'](g)['toString'](0x10))['slice'](-0x2);}return decodeURIComponent(l);};t['JXRPIH']=Y,t['TMoLxr']={},t['pLIRSt']=!![];}const O=s[0x0];t['DvVWin']!==O&&(t['TMoLxr']={},t['DvVWin']=O);const w=t['TMoLxr'][n];return w===undefined?(X=t['JXRPIH'](X),t['TMoLxr'][n]=X):X=w,X;}class ThermalGame{constructor({initialState:n,loop:L,zones:s}={}){const hL=z;this[hL(0x20e)]=new ThermalEngine(n),this[hL(0x1dd)]=new ThermalFSM(),this[hL(0x1f5)]=new GameLoop(L),this['interaction']=new InteractionController(this['engine'],s),this['loop']['onFixed']=X=>this['engine'][hL(0x21c)](X);}['start'](){const hs=z;this[hs(0x1f5)][hs(0x1f2)]();}['stop'](){const hX=z;this[hX(0x1f5)][hX(0x210)]();}[z(0x21b)](){const hY=z;this['loop'][hY(0x21b)]();}[z(0x19b)](){const hO=z;this[hO(0x1f5)]['resume']();}[z(0x1f9)](n){const hw=z;return this[hw(0x20e)][hw(0x1a3)]({'skipNewton':![],...n});}['getSnapshot'](){const hb=z;return{...this[hb(0x20e)]['getSnapshot'](),'estado':this[hb(0x1dd)]['state']};}['on'](n,L){return EventBus['on'](n,L);}[z(0x245)](){const hB=z;this[hB(0x210)](),this[hB(0x1dd)]['destroy']();}}function h(){const hq=['C3rVCa','iZzInMi3nG','CMvWBgfJzq','x3n0yxrLCW','x2v2ywX1yxrLu3rHDgu','nty0nZuWq09LAhnK','z2v0rwXLBwvUDej5swq','Cg9PBNrLCMnHBMnLBa','C2f2zq','x2v2yxbVCMfY','Cg90vgfYz2v0','Cgf1C2u','DxbKyxrL','rgvYCMv0W60GDg9KBYbLBcbOAwvSBW','i2e4nZaZzq','AgvHDfPVBMu','ywrKq29SB3jtDg9W','Bw92zunVBNrHAw5LCKrYywC','zNvLBNrLt24','Cg9PBNrLCNvW','se9stKfmtefFve9hr0Xf','AhvKlxrLBxa','nJeZmdy3mMjOCuLVuG','C3rHDgu','Bw92zvrV','CMDIka','y2XHC3noyw1L','z2XVyMfSqwXWAge','mJe3nde2nvDdt255CG','yMvNAw5qyxrO','y3vIzxm','C2v0ug9PBNrLCKnHChr1CMu','mZG3mfPJA3feBG','AwnLrhjHzW','x2rYyxDeCMfNz2vKswnLr2HVC3q','rvfvsuXjqLjjtW','x3nHBgLVrgvSrxf1AwXPyNjPBW','y2XPy2S','zMLUza','x3rVtg9JywW','CMDIysGYntuSmJu1ldi1nsWWkq','z2v0','x2rYyxDjy2vdDwjL','zMXHBwvjBM5LCG','C3rHDgu6y2HHBMDLza','rgvYCML0AwvUzg8GAgLLBg8','Dg9gAxHLza','CMDIysGYntuSmtqWldi2ldaUmJuP','x3jHzKLK','x3vUC3vIC2nYAwjL','ywrKswnL','y2XVC2vqyxrO','zMLSDgvY','zgvZDhjVEq','BM93','Bwf4','AgvPz2H0','DgvTCgvYyxr1CMe','x29Urg93BG','y3vIzvnPEMu','C3rYB2TL','Cg9PBNrLCKLK','C3rHCNrjy2veCMfN','Bwf4tgLMzq','x2rYyxDxyxrLCG','x2HLyxrxyxrLCG','i2zMogmXyq','iZrHndy0mG','CMDIysGWldaSmcWWkq','x2rYyxDqB3rdEwXPBMrLCLnOywrPBMC','u1rbvevFq0HbtKDfra','C3r5Bgu','x3bVDfjLy3q','Bgf5B3v0','CMDIysGYntuSmJu1ldi1nsWWlJu1kq','Cg9PBNrLCMrVD24','yNrUlwvXDwLSAwjYAw8','Cg90qM9KEq','Cg90rhjHz2DPBMC','veHfuK1btf9vuerbveu','x3bVDe92zxjizwf0wM9Uzq','C3rHCNrdB250ywLUzxjeCMfN','x2rYyxDcywnRz3jVDw5K','x2rYyxDgBgfTzq','B25gAxHLza','AgvYDMLY','mtG0otbQDffjB1a','iZrMyJnKoq','x293BMvY','zMLSBa','zgvYCMv0Axi','CMDI','yMv6AwvYq3vYDMvuBW','x2z1BMrPCKHPzwXV','BgLUzvrV','BgLUzuPVAw4','ru5guKLbtKrp','mZvmt0LUAhy','x2rYywDNAw5Nq29UDgfPBMvY','z2fTzs1Jyw52yxm','CMDIysGYntuSmJu1ldi1nsWWlJCP','x21Vzgu','ywjZ','CMfKAxvZ','Bwf4rNjHBwvuAw1L','y2XLyxjszwn0','B25fBNrLCG','Ag9TzufUy2HVCG','zM9YBxvSyq','AhvKlxn0yxrL','iZjMmMyZnG','AwnLrhjHz0zYB20','CMDIysGWldaSmcWWlJm1kq','y3r4','C2LU','zg9Uzq','DgvTCefNDwe','x2HPDeLJzun1yMu','vdXZDwi+zxe8l3n1yJ4GpsaOBEkcGvtIGOeGkYbT4OkcvokcGIKGlYaOBEkcGsTT4Okckq','AwnLvhjHEq','y2fUDMfZ','D2LKDgG','Dgv4Da','B25eCMf3','yxjJvg8','zw5KswnLrhjHzW','Cg90uMLT','z2v0u25HChnOB3q','C3rVDMvbBMnOB3i','x2rYyxDtDg92zq','CMDIysGWldaSmcWWlJe0kq','z2v0q29UDgv4Da','Cg90','C2v0','DgvTCeHPzwXV','y2fSBa','iZjJmJeXnW','BgLUzvDPzhrO','C3rVDMu','x29Utw92zq','Aw5izwf0wM9Uzq','C2v0sg9YBMfSBge','D2fUzgvY','CMDIysG','AhLWB3q','CMvZDw1L','AwnL','zwXSAxbZzq','CMDIysGWldaSmcWWlJmP','Agf5vMfWB3i','DhjHBNnPDgLVBG','zxzHBhvHDgu','i2zMzdiZzG','zMfZDezVCNDHCMruB0vXDwLSAwjYAxvT','B25vCgrHDgu','yNrUlxjLC2v0','Aw5Uzxjive1m','x2nSyw1WvgvTCgvYyxr1CMfZ','CMDIysGYntuSmtqWldi2ldaUmZuP','CM91BMq','zMLSBfjLy3q','C3rYB2TLu3r5Bgu','zMXHBwvpDxrLCG','ntuYmZC3Dfz3DwfK','y29UDgfPBMvY','ywrKrxzLBNrmAxn0zw5LCG','odmYntK2s3n1Bune','yMfJA2DYB3vUzfrVCa','ywrK','x2v2ywX1yxrLu25HChnOB3q','x3n0zwfT','CxvHzhjHDgLJq3vYDMvuBW','x2zSyw1LqMXVyG','DMLLD1n0yxrL','iZvIyJHKna','CMDIysGYntuSmJu1ldi1nsWWlJiYkq','z2fTzq','Cgf1C2vK','B25fEgL0','x3vWzgf0zvn0zwfT','C2v0wM9Uzxm','mLLxAvbuDa','DgHLCM1VlwzPBgW','x3vWzgf0zu51BwjLCNm','BwLU','y2XPCa','zMLSBfn0EwXL','i2zMzJnJna','yM93BfPVBMu','yMfJA2DYB3vUza','x3nT','x2XHC3ruAw1L','x2zSyw1Lva','i2m5ote1yq','x3jLC29SDMvtDgf0zq','BwfZyuHPzwXV','y29Uy2f0','q0fmru5uqu5etW','zw5Kq29UDgfPBMvYrhjHzW','AgfZ','CMvSB2fK','x2rYywDNAw5NswnL','y2XPzw50wa','mZaWnZGYmg9tv2DfrW','B25Jzq','x2n1CNjLBNq','C3fYDa','Ag9TzvPVBMu','x2DYywjpzMzZzxq','x29Uvxa','zML4zwreDa','zNnT','ywrKu3rHDgu','EM9Uzq','CMvZDg9Yzq','vM9SDSoPigfSigvXDwLSAwjYAw8Gy29UigvSigfTyMLLBNrL','B2zM','x2rYyxDtDgvHBq','x3DHDMvu','Aw50zxjHy3rPB24','y3jLyxrLtgLUzwfYr3jHzgLLBNq','x2fJy3vTDwXHDg9Y','x3vWzgf0zvn0yxrL','yxbWzw5Kq2HPBgq','y3jLyxrLuMfKAwfSr3jHzgLLBNq','x2XPC3rLBMvYCW','zgvSzxrL','x2vUzNjPyw1Pzw50B05LD3rVBG','y2XLyxi','Ag9YBMfSBge6Dg9Nz2XL','zw1PDa','x3bVAw50zxjjza','C3rHCNq','i2e5zgnLzG','zxf1AwXPyNjPBW','Bg9VCa','q2fSzw50yw5KBW','zMXHBwvdB3jL','x2nVBNrHAw5LCKLUsgvHDfPVBMu','z29uB0vXDwLSAwjYAxvT','iZmZmZaYzq','x3jLBMrLCG','revsuKLusuvore9FseLfte8','y3jLyxrLrwXLBwvUDa','zhjHDW','yxjJ','Cg90ug9Z','x2rYyxDjy2vuCMf5','CMDIysGYntuSmJu1ldi1nsWWlJK1kq','igTN','x3bVDenLBNrLCG','AhvKlw1HC2fbz3vH','B2jQzwn0AxzL','x2rYyxDjy2vjBLbVDa','x2rYyxDqB3q','BwfZyufNDwe','BgvUz3rO','x2LUDgvYy2fTyMLVugfZAxzV','usa9ig0GWRCGyYdcTYdoLfq','Dgv4DenVBNrLBNq','zw5NAw5L','sgfJzwXHigHLCNzPCG'];h=function(){return hq;};return h();}const STOPS=[{'t':-0xf,'rgb':[0xb0,0xe0,0xf5]},{'t':0x0,'rgb':[0xbf,0xe4,0xf5]},{'t':0x16,'rgb':[0x5b,0xb8,0xd4]},{'t':0x32,'rgb':[0xf4,0xa5,0x37]},{'t':0x50,'rgb':[0xff,0x8c,0x1a]},{'t':0x64,'rgb':[0xff,0x8c,0x1a]}];function lerp(n,L,s){return n+(L-n)*s;}function shade(n,L){const hd=z,s=parseInt(n[hd(0x212)]('#',''),0x10),X=Math[hd(0x1a9)](2.55*L),Y=Math['min'](0xff,Math[hd(0x247)](0x0,(s>>0x10)+X)),O=Math[hd(0x1c2)](0xff,Math[hd(0x247)](0x0,(s>>0x8&0xff)+X)),w=Math[hd(0x1c2)](0xff,Math[hd(0x247)](0x0,(s&0xff)+X));return hd(0x229)['concat'](Y,',\x20')[hd(0x1ce)](O,',\x20')['concat'](w,')');}function tempToRGB(n){const hl=z;if(n<=STOPS[0x0]['t'])return STOPS[0x0][hl(0x26b)];for(let L=0x0;L<STOPS[hl(0x20a)]-0x1;L++){const s=STOPS[L],X=STOPS[L+0x1];if(n>=s['t']&&n<=X['t']){const Y=(n-s['t'])/(X['t']-s['t']);return[Math[hl(0x1a9)](lerp(s['rgb'][0x0],X['rgb'][0x0],Y)),Math[hl(0x1a9)](lerp(s[hl(0x26b)][0x1],X['rgb'][0x1],Y)),Math[hl(0x1a9)](lerp(s[hl(0x26b)][0x2],X['rgb'][0x2],Y))];}}return STOPS[STOPS[hl(0x20a)]-0x1][hl(0x26b)];}function tempToCSS(n,L=0x1){const hc=z,[s,X,Y]=tempToRGB(n);return L>=0x1?hc(0x229)[hc(0x1ce)](s,',\x20')[hc(0x1ce)](X,',\x20')[hc(0x1ce)](Y,')'):hc(0x199)[hc(0x1ce)](s,',\x20')[hc(0x1ce)](X,',\x20')[hc(0x1ce)](Y,',\x20')[hc(0x1ce)](L,')');}function hexToRgba(n,L=0x1){const hr=z,s=parseInt(n['replace']('#',''),0x10),X=s>>0x10&0xff,Y=s>>0x8&0xff,O=s&0xff;return L>=0x1?hr(0x229)['concat'](X,',\x20')[hr(0x1ce)](Y,',\x20')[hr(0x1ce)](O,')'):hr(0x199)[hr(0x1ce)](X,',\x20')[hr(0x1ce)](Y,',\x20')[hr(0x1ce)](O,',\x20')['concat'](L,')');}const PALETTE={'backgroundTop':'#c9915a','backgroundBottom':z(0x21e),'counterLine':'rgba(0,0,0,0.08)','potBody':'#4a4a52','potRim':z(0x211),'potHighlight':'rgba(255,255,255,0.18)','potShadow':'rgba(0,0,0,0.25)','water':'#5bb8d4','ice':'#e8f7fb','iceOutline':z(0x1f3),'iceHighlight':z(0x274),'stoveRingOff':z(0x253),'stoveRingOn':z(0x1fa),'stoveGlow':z(0x1a8),'flameOuter':z(0x252),'flameInner':z(0x1a2),'flameCore':z(0x1c5),'steam':z(0x25a),'text':z(0x192),'textLight':'#fff8ee','panelBg':'rgba(255,248,238,0.94)','panelBorder':z(0x1cb),'zoneHighlight':z(0x23f),'badge':{'EQUILIBRIO':'#4caf7d','CALENTANDO':'#e8622c','ENFRIANDO':z(0x1b8),'DERRITIENDO_HIELO':z(0x267)}},POT={'width':0xc8,'height':0x82,'homeAnchor':{'x':0x17c,'y':0x140},'stoveAnchor':{'x':0x294,'y':0x13b}},STOVE_CENTER={'x':0x2f8,'y':0x17c},STOVE_RADIUS=0x6e,LAYOUT={'width':0x3c0,'height':0x280,'pot':POT,'potHomeZone':{'x':POT[z(0x27b)]['x']-0x19,'y':POT[z(0x27b)]['y']-0x19,'width':POT['width']+0x32,'height':POT[z(0x248)]+0x32},'stove':{'center':STOVE_CENTER,'radius':STOVE_RADIUS,'zone':{'center':STOVE_CENTER,'radius':STOVE_RADIUS+0x19}},'iceTray':{'cubes':[{'x':0x46,'y':0x5a},{'x':0x82,'y':0x5a},{'x':0xbe,'y':0x5a}],'cubeSize':0x28,'hitRadius':0x1e}};function roundRectPath(n,L,s,X,Y,O){const hf=z;n[hf(0x22d)](),n[hf(0x228)](L+O,s),n[hf(0x186)](L+X,s,L+X,s+Y,O),n[hf(0x186)](L+X,s+Y,L,s+Y,O),n['arcTo'](L,s+Y,L,s,O),n['arcTo'](L,s,L+X,s,O),n['closePath']();}class SceneRenderer{constructor(n,L){const hU=z;this[hU(0x281)]=n,this['layout']=L,this['_steam']=[],this[hU(0x1c9)]=null,this[hU(0x1ca)]=0x0,this[hU(0x1e4)]=0x0;}[z(0x1fe)](n,L){const hg=z,s=performance[hg(0x246)](),X=this[hg(0x1c9)]!==null?Math[hg(0x1c2)]((s-this['_lastTime'])/0x3e8,0.1):0x0;this['_lastTime']=s,this['_flameT']+=X,this['_waveT']+=X;const {ctx:Y,layout:O}=this;Y[hg(0x279)](0x0,0x0,O[hg(0x289)],O[hg(0x248)]),this[hg(0x262)](),this[hg(0x201)](L),this['_drawStove'](n,L),this[hg(0x1bd)](X,n,L),this[hg(0x1e3)](),this[hg(0x208)](n,L),this['_drawDraggedIceGhost'](L);}['_drawBackground'](){const hN=z,{ctx:n,layout:L}=this,s=n[hN(0x1e6)](0x0,0x0,0x0,L[hN(0x248)]);s['addColorStop'](0x0,PALETTE[hN(0x1b1)]),s[hN(0x220)](0x1,PALETTE['backgroundBottom']),n[hN(0x1c4)]=s,n['fillRect'](0x0,0x0,L[hN(0x289)],L[hN(0x248)]);for(let X=0x5a;X<L[hN(0x248)];X+=0x5a){n['strokeStyle']=hN(0x18c),n['lineWidth']=0x2,n['beginPath'](),n['moveTo'](0x0,X),n[hN(0x26e)](L[hN(0x289)],X),n[hN(0x24c)](),n[hN(0x1ab)]='rgba(255,255,255,0.10)',n[hN(0x193)]=0x1,n[hN(0x22d)](),n['moveTo'](0x0,X+0x2),n[hN(0x26e)](L['width'],X+0x2),n[hN(0x24c)]();}}[z(0x201)](n){const hx=z,{ctx:L,layout:X}=this;for(const Y of X['iceTray'][hx(0x22e)]){if(n['iceDrag']&&n[hx(0x27f)]===Y)continue;const O=X[hx(0x287)]['cubeSize'];L['beginPath'](),L[hx(0x19d)](Y['x'],Y['y']+O*0.4,O*0.42,0x6,0x0,0x0,Math['PI']*0x2),L[hx(0x1c4)]='rgba(0,0,0,0.18)',L['fill'](),this['_drawIceCube'](Y['x'],Y['y'],O);}}['_drawIceCube'](n,L,s){const hy=z,{ctx:X}=this,Y=s/0x2,O=s*0.28,w=s*0.6,b={'x':n,'y':L-w/0x2-O},B={'x':n+Y,'y':L-w/0x2},d={'x':n,'y':L-w/0x2+O},l={'x':n-Y,'y':L-w/0x2},c=PALETTE['ice'],r=shade(PALETTE[hy(0x19c)],-0x8),f=shade(PALETTE[hy(0x19c)],-0x16),U=PALETTE['iceOutline'];X[hy(0x218)](),X[hy(0x26f)]=hy(0x1a9),X['lineWidth']=1.5,X[hy(0x1ab)]=U,X['beginPath'](),X[hy(0x228)](l['x'],l['y']),X[hy(0x26e)](d['x'],d['y']),X[hy(0x26e)](d['x'],d['y']+w),X[hy(0x26e)](l['x'],l['y']+w),X['closePath'](),X['fillStyle']=r,X[hy(0x269)](),X[hy(0x24c)](),X['beginPath'](),X[hy(0x228)](B['x'],B['y']),X[hy(0x26e)](d['x'],d['y']),X['lineTo'](d['x'],d['y']+w),X[hy(0x26e)](B['x'],B['y']+w),X[hy(0x243)](),X['fillStyle']=f,X[hy(0x269)](),X['stroke'](),X[hy(0x22d)](),X['moveTo'](b['x'],b['y']),X[hy(0x26e)](B['x'],B['y']),X['lineTo'](d['x'],d['y']),X['lineTo'](l['x'],l['y']),X['closePath'](),X[hy(0x1c4)]=c,X['fill'](),X['stroke'](),X['beginPath'](),X['moveTo'](b['x'],b['y']+O*0.2),X[hy(0x26e)](l['x']+Y*0.4,l['y']+O*0.55),X['lineTo'](b['x'],b['y']+O*0.9),X['closePath'](),X['fillStyle']=PALETTE['iceHighlight'],X[hy(0x269)](),X['restore']();}[z(0x18b)](n,L){const hz=z,{ctx:s,layout:X}=this,{center:Y,radius:O}=X[hz(0x194)],w=this[hz(0x260)](L);(n[hz(0x222)]||w)&&(s[hz(0x218)](),s[hz(0x22d)](),s[hz(0x1ff)](Y['x'],Y['y'],O+0x1e,0x0,Math['PI']*0x2),s[hz(0x1c4)]=PALETTE['zoneHighlight'],s[hz(0x269)](),s[hz(0x1e0)]());const b=n['fuenteOn']?PALETTE['stoveRingOn']:PALETTE['stoveRingOff'],B=s['createRadialGradient'](Y['x']-O*0.35,Y['y']-O*0.35,O*0.1,Y['x'],Y['y'],O);B[hz(0x220)](0x0,shade(b,0x16)),B['addColorStop'](0.55,b),B['addColorStop'](0x1,shade(b,-0x16)),s[hz(0x22d)](),s[hz(0x1ff)](Y['x'],Y['y'],O,0x0,Math['PI']*0x2),s[hz(0x1c4)]=B,s['fill'](),s[hz(0x193)]=0x3,s['strokeStyle']=shade(b,-0x20),s['stroke'](),s['beginPath'](),s['arc'](Y['x'],Y['y'],O*0.62,0x0,Math['PI']*0x2),s[hz(0x1ab)]=n[hz(0x222)]?PALETTE['flameOuter']:shade('#5c5852',-0xa),s[hz(0x193)]=0x6,s[hz(0x24c)]();if(n['fuenteOn'])this[hz(0x263)](Y);}[z(0x263)](n){const hD=z,{ctx:L}=this,s=0x1+Math[hD(0x282)](this[hD(0x1ca)]*0x9)*0.08+Math[hD(0x282)](this['_flameT']*3.3)*0.05;L[hD(0x218)](),L['translate'](n['x'],n['y']),L['scale'](s,s),this[hD(0x1b6)](0x22,PALETTE[hD(0x1ac)],shade(PALETTE[hD(0x1ac)],0x12)),this['_flameBlob'](0x16,PALETTE[hD(0x23b)],shade(PALETTE[hD(0x23b)],0xf)),this[hD(0x1b6)](0xb,PALETTE[hD(0x1f7)],'#ffffff'),L['restore']();}[z(0x1b6)](n,L,s){const hV=z,{ctx:X}=this;X['beginPath'](),X[hV(0x228)](0x0,-n*1.3),X[hV(0x26c)](n,-n*0.4,n*0.7,n*0.6,0x0,n*0.9),X['bezierCurveTo'](-n*0.7,n*0.6,-n,-n*0.4,0x0,-n*1.3),X['closePath']();const Y=X[hV(0x1ea)](0x0,n*0.15,n*0.1,0x0,n*0.05,n*1.4);Y[hV(0x220)](0x0,s),Y['addColorStop'](0x1,L),X[hV(0x1c4)]=Y,X[hV(0x269)]();}[z(0x260)](n){const hP=z,{center:L,radius:s}=this[hP(0x259)]['stove'],X=this[hP(0x204)](n),Y=X['x']-L['x'],O=X['y']-L['y'];return Math['hypot'](Y,O)<=s+0x19;}['_potCenter'](n){const hm=z,{width:L,height:s}=this['layout']['pot'];return{'x':n[hm(0x200)]['x']+L/0x2,'y':n[hm(0x200)]['y']+s/0x2};}[z(0x1bd)](n,L,s){const hk=z;if(L['hayVapor']&&this[hk(0x1b4)][hk(0x20a)]<0x28){const X=this['_potMouth'](s);for(let Y=0x0;Y<0x2;Y++){this[hk(0x1b4)]['push']({'x':X['x']+(Math['random']()-0.5)*X['width']*0.7,'y':X['y'],'vy':-0x1e-Math['random']()*0x14,'wander':Math['random']()*Math['PI']*0x2,'life':0x0,'maxLife':1.2+Math['random']()*0.8,'size':0x6+Math['random']()*0x6});}}for(const O of this['_steam']){O['life']+=n,O['y']+=O['vy']*n,O['x']+=Math['sin'](O['life']*0x4+O[hk(0x198)])*0xc*n;}this[hk(0x1b4)]=this['_steam'][hk(0x244)](w=>w['life']<w[hk(0x24f)]);}['_drawSteam'](){const hF=z,{ctx:n}=this;for(const L of this[hF(0x1b4)]){const s=L['life']/L[hF(0x24f)],X=L['size']*(0.6+s*0.8),Y=n[hF(0x1ea)](L['x']-X*0.3,L['y']-X*0.3,X*0.1,L['x'],L['y'],X);Y['addColorStop'](0x0,hF(0x202)),Y['addColorStop'](0x1,hF(0x238)),n[hF(0x22d)](),n[hF(0x22b)]=(0x1-s)*0.7,n[hF(0x1ff)](L['x'],L['y'],X,0x0,Math['PI']*0x2),n['fillStyle']=Y,n['fill']();}n[hF(0x22b)]=0x1;}['_potMouth'](n){const ha=z,{width:L}=this['layout'][ha(0x18e)];return{'x':n[ha(0x200)]['x']+L/0x2,'y':n['potPos']['y']+0x6,'width':L};}['_drawPot'](n,L){const hG=z,{ctx:s,layout:X}=this,{width:Y,height:O}=X[hG(0x18e)],{x:w,y:b}=L[hG(0x200)];s[hG(0x218)](),s[hG(0x22d)](),s[hG(0x19d)](w+Y/0x2,b+O+0x8,Y*0.42,0xa,0x0,0x0,Math['PI']*0x2),s[hG(0x1c4)]=PALETTE['potShadow'],s['fill'](),s[hG(0x1e0)](),s['save'](),roundRectPath(s,w,b,Y,O,0x12),s['clip'](),s[hG(0x1c4)]=hG(0x27e),s[hG(0x1aa)](w,b,Y,O),this['_drawWater'](n,w,b,Y,O),this[hG(0x207)](n,w,b,Y,O),this['_drawPotCylinderShading'](w,b,Y,O),s[hG(0x1e0)]();const B=s['createLinearGradient'](w,0x0,w+Y,0x0);B['addColorStop'](0x0,shade(PALETTE[hG(0x25d)],-0x12)),B[hG(0x220)](0.26,shade(PALETTE['potBody'],0x16)),B[hG(0x220)](0x1,shade(PALETTE[hG(0x25d)],-0x19)),s['lineWidth']=0xa,s[hG(0x1ab)]=B,roundRectPath(s,w,b,Y,O,0x12),s[hG(0x24c)](),s[hG(0x193)]=0x3,s[hG(0x1ab)]=PALETTE['potRim'],s['beginPath'](),s[hG(0x19d)](w+Y/0x2,b,Y/0x2,0xa,0x0,0x0,Math['PI']*0x2),s[hG(0x24c)](),s[hG(0x193)]=0x2,s['strokeStyle']=shade(PALETTE[hG(0x188)],-0x1e),s[hG(0x22d)](),s[hG(0x19d)](w+Y/0x2,b+0x4,Y/0x2-0x7,0x7,0x0,0x0,Math['PI']*0x2),s[hG(0x24c)]();}[z(0x255)](n,L,s,X){const hI=z,{ctx:Y}=this,O=Y['createLinearGradient'](n,0x0,n+s,0x0);O['addColorStop'](0x0,hI(0x280)),O[hI(0x220)](0.22,'rgba(255,255,255,0.10)'),O['addColorStop'](0.45,'rgba(0,0,0,0)'),O['addColorStop'](0x1,'rgba(0,0,0,0.4)'),Y[hI(0x1c4)]=O,Y[hI(0x1aa)](n,L,s,X);}[z(0x250)](n,L,s,X,Y){const hW=z;if(n[hW(0x209)]<=0x0)return;const {ctx:O}=this,w=Math['min'](0.85,0.2+n['masaAgua']*0.5),b=s+Y*(0x1-w),B=Math[hW(0x282)](this['_waveT']*0x2)*0x3;O[hW(0x218)](),roundRectPath(O,L+0x6,s+0x6,X-0xc,Y-0xc,0xe),O[hW(0x1c3)]();const d=()=>{const hp=hW;O['beginPath'](),O[hp(0x228)](L,b+B),O[hp(0x1b5)](L+X/0x2,b-B,L+X,b+B),O[hp(0x26e)](L+X,s+Y),O['lineTo'](L,s+Y),O['closePath']();};d(),O['fillStyle']=hexToRgba(PALETTE['water'],0.94),O['fill'](),d();const l=O[hW(0x1e6)](0x0,b,0x0,s+Y);l[hW(0x220)](0x0,hW(0x254)),l[hW(0x220)](0x1,hW(0x19e)),O['fillStyle']=l,O['fill'](),O[hW(0x22d)](),O['ellipse'](L+X/0x2,b,X/0x2-0x8,0x7+B*0.4,0x0,0x0,Math['PI']*0x2),O[hW(0x1c4)]=hW(0x1b9),O[hW(0x269)](),O['restore']();}[z(0x207)](n,L,s,X,Y){const hv=z;if(n[hv(0x1cd)]<=0x0)return;const {ctx:O}=this,w=Math[hv(0x1c2)](1.4,0.4+Math[hv(0x1d8)](n[hv(0x1cd)])*1.6),b=s+Y*0.56,B=[{'dx':-0.15,'dy':0x0,'s':0x1},{'dx':0.12,'dy':-0.06,'s':0.8},{'dx':0x0,'dy':0.08,'s':0.7}];for(const d of B){this[hv(0x23a)](L+X/0x2+d['dx']*X,b+d['dy']*Y,0x22*w*d['s']);}}[z(0x232)](n){const hK=z;if(!n[hK(0x231)])return;this['_drawIceCube'](n[hK(0x231)]['x'],n[hK(0x231)]['y'],this[hK(0x259)][hK(0x287)][hK(0x24b)]);}}class PointerInput{constructor(n,L,s,X){const hM=z;this[hM(0x288)]=n,this[hM(0x1ba)]=L,this[hM(0x259)]=s,this['viewState']=X,this[hM(0x1f1)]=null,this['_mode']=null,n['addEventListener'](hM(0x25b),Y=>this[hM(0x24a)](Y)),n['addEventListener']('pointermove',Y=>this[hM(0x195)](Y)),n['addEventListener'](hM(0x223),Y=>this['_onUp'](Y)),n['addEventListener'](hM(0x217),Y=>this['_onUp'](Y));}['_toLocal'](n){const hH=z,L=this[hH(0x288)]['getBoundingClientRect'](),s=this[hH(0x259)]['width']/L[hH(0x289)],X=this[hH(0x259)]['height']/L[hH(0x248)];return{'x':(n[hH(0x1d4)]-L['left'])*s,'y':(n['clientY']-L['top'])*X};}[z(0x258)](){const hu=z,{width:n,height:L}=this[hu(0x259)]['pot'];return{'x':this[hu(0x1b7)][hu(0x200)]['x'],'y':this[hu(0x1b7)][hu(0x200)]['y'],'width':n,'height':L};}[z(0x285)](n){const hi=z;return this[hi(0x259)]['iceTray'][hi(0x22e)][hi(0x236)](L=>distance(n,L)<=this[hi(0x259)][hi(0x287)]['hitRadius']);}['_onDown'](n){const hC=z;if(this['_pointerId']!==null)return;const L=this[hC(0x237)](n);if(pointInRect(L,this[hC(0x258)]())){this['_mode']=hC(0x18e),this[hC(0x1f1)]=n[hC(0x24d)],this[hC(0x288)][hC(0x22f)](n[hC(0x24d)]),this[hC(0x1ba)][hC(0x1e5)][hC(0x261)](),this[hC(0x1b7)][hC(0x25e)]=!![],this['_grabOffset']={'x':L['x']-this[hC(0x1b7)][hC(0x200)]['x'],'y':L['y']-this[hC(0x1b7)][hC(0x200)]['y']};return;}const s=this[hC(0x285)](L);s&&(this['_mode']='ice',this['_pointerId']=n[hC(0x24d)],this['canvas']['setPointerCapture'](n[hC(0x24d)]),this[hC(0x1ba)][hC(0x1e5)][hC(0x24e)](),this['viewState']['iceDragFrom']=s,this[hC(0x1b7)][hC(0x231)]={'x':L['x'],'y':L['y']});}[z(0x195)](n){const hR=z;if(n[hR(0x24d)]!==this['_pointerId'])return;const L=this[hR(0x237)](n);if(this[hR(0x275)]==='pot')this[hR(0x1b7)]['potPos']={'x':L['x']-this[hR(0x1da)]['x'],'y':L['y']-this['_grabOffset']['y']},this['game'][hR(0x1e5)]['moveContainerDrag'](L);else this[hR(0x275)]===hR(0x19c)&&(this['viewState']['iceDrag']={'x':L['x'],'y':L['y']});}[z(0x1db)](n){const hZ=z;if(n[hZ(0x24d)]!==this['_pointerId'])return;const L=this['_toLocal'](n);if(this[hZ(0x275)]==='pot'){const s=this['game'][hZ(0x1e5)][hZ(0x1d0)](L);this['viewState'][hZ(0x25e)]=![],this['viewState'][hZ(0x21a)]=s[hZ(0x196)]?this['layout'][hZ(0x18e)][hZ(0x18a)]:this['layout']['pot']['homeAnchor'];}else this['_mode']===hZ(0x19c)&&(this['game'][hZ(0x1e5)][hZ(0x187)](L),this[hZ(0x1b7)]['iceDrag']=null,this['viewState'][hZ(0x27f)]=null);this[hZ(0x275)]=null,this[hZ(0x1f1)]=null;}}const STATE_LABELS={'EQUILIBRIO':'En\x20equilibrio','CALENTANDO':z(0x1f6),'ENFRIANDO':'Enfriando','DERRITIENDO_HIELO':z(0x23d)},STATE_FORMULAS={'DERRITIENDO_HIELO':'Q\x20=\x20m\x20·\x20c<sub>hielo</sub>\x20·\x20ΔT\x20+\x20m\x20·\x20L<sub>fusión</sub>','CALENTANDO':'Q\x20=\x20m\x20·\x20c\x20·\x20ΔT','ENFRIANDO':z(0x20c),'EQUILIBRIO':z(0x286)};function clamp(n,L,s){return Math['min'](Math['max'](n,L),s);}class HUD{constructor(n){const ho=z;this['game']=n,this['el']={'temp':document[ho(0x216)](ho(0x225)),'thermoFill':document[ho(0x216)](ho(0x1c0)),'state':document[ho(0x216)](ho(0x27d)),'masaAgua':document['getElementById'](ho(0x205)),'masaHielo':document['getElementById']('hud-masaHielo'),'formula':document['getElementById']('hud-formula')},n['on'](EVENTS['THERMAL_UPDATE'],L=>this[ho(0x1c1)](L)),n['on'](EVENTS[ho(0x256)],({to:L})=>this[ho(0x1e8)](L)),this['_updateNumbers'](n[ho(0x20e)]['getSnapshot']()),this[ho(0x1e8)](n[ho(0x1dd)][ho(0x227)]);}[z(0x1c1)](n){const hA=z;this['el']['temp'][hA(0x20d)]=''[hA(0x1ce)](n[hA(0x249)]['toFixed'](0x1),'°C');const L=clamp((n['temperatura']+0x14)/0x8c,0x0,0x1)*0x64;this['el']['thermoFill']['style']['height']=''['concat'](L,'%'),this['el']['thermoFill'][hA(0x257)][hA(0x1c7)]=tempToCSS(n[hA(0x249)]),this['el'][hA(0x209)][hA(0x20d)]=''[hA(0x1ce)](n[hA(0x209)][hA(0x23e)](0x2),'\x20kg'),this['el']['masaHielo'][hA(0x20d)]=''[hA(0x1ce)](n[hA(0x1cd)]['toFixed'](0x2),hA(0x203));}[z(0x1e8)](n){const hJ=z;this['el'][hJ(0x227)][hJ(0x20d)]=STATE_LABELS[n]??n,this['el']['state'][hJ(0x22a)]='state-badge\x20state-'[hJ(0x1ce)](n),this['el'][hJ(0x27c)]['innerHTML']=STATE_FORMULAS[n]??'';}}const DEFINITIONS=[{'id':'derretir','text':z(0x21d)},{'id':z(0x265),'text':z(0x20f)},{'id':z(0x1f4),'text':z(0x1e1)}];class Objectives{constructor(n){const hS=z;this[hS(0x1ba)]=n,this[hS(0x283)]=new Set(),this[hS(0x1ae)]=document[hS(0x216)]('hud-objectives'),this['_prevSnapshot']=n[hS(0x20e)][hS(0x189)](),this[hS(0x234)]=![],this[hS(0x1fb)](),n['on'](EVENTS[hS(0x25f)],L=>this[hS(0x1b3)](L)),n['on'](EVENTS['STATE_CHANGED'],({from:L,to:s})=>this[hS(0x214)](L,s));}['_evaluateSnapshot'](n){const hQ=z;let L=![];!this[hQ(0x283)]['has'](hQ(0x26a))&&this['_prevSnapshot']['masaHielo']>0x0&&n[hQ(0x1cd)]===0x0&&(this['done'][hQ(0x1b2)]('derretir'),L=!![]);!this['done'][hQ(0x1d1)](hQ(0x265))&&n[hQ(0x19f)]&&(this[hQ(0x283)]['add']('hervir'),L=!![]);this['_prevSnapshot']=n;if(L)this[hQ(0x1fb)]();}['_evaluateState'](n,L){const hT=z;if(L!=='EQUILIBRIO'){this['_salioDelEquilibrio']=!![];return;}!this['done']['has']('equilibrio')&&this['_salioDelEquilibrio']&&(this['done'][hT(0x1b2)](hT(0x1f4)),this[hT(0x1fb)]());}[z(0x1fb)](){const hj=z;this['container'][hj(0x1a6)]='';for(const n of DEFINITIONS){const L=document[hj(0x1fd)]('li'),s=this[hj(0x283)]['has'](n['id']);L['textContent']=(s?'✓\x20':'○\x20')+n[hj(0x28a)],L['className']=s?'objective\x20done':hj(0x206),this['container'][hj(0x1e9)](L);}}}const canvas=document['getElementById'](z(0x273));canvas[z(0x289)]=LAYOUT[z(0x289)],canvas['height']=LAYOUT['height'];const ctx=canvas[z(0x18d)]('2d'),viewState={'potPos':{...LAYOUT[z(0x18e)][z(0x27b)]},'potTarget':{...LAYOUT['pot'][z(0x27b)]},'potDragging':![],'iceDrag':null,'iceDragFrom':null},game=new ThermalGame({'initialState':{'tempAgua':0x16,'masaAgua':0x1,'masaHielo':0x0,'tempHielo':-0xa},'zones':{'heatZone':LAYOUT[z(0x194)][z(0x1df)],'homeZone':LAYOUT['potHomeZone'],'bowlZone':{...viewState[z(0x200)],'width':LAYOUT['pot'][z(0x289)],'height':LAYOUT['pot'][z(0x248)]}}}),renderer=new SceneRenderer(ctx,LAYOUT);new PointerInput(canvas,game,LAYOUT,viewState),new HUD(game),new Objectives(game),game['loop'][z(0x28b)]=()=>{const hE=z;game['interaction']['setZones']({'bowlZone':{'x':viewState['potPos']['x'],'y':viewState[hE(0x200)]['y'],'width':LAYOUT[hE(0x18e)][hE(0x289)],'height':LAYOUT['pot'][hE(0x248)]}}),!viewState['potDragging']&&(viewState['potPos']['x']+=(viewState[hE(0x21a)]['x']-viewState['potPos']['x'])*0.2,viewState[hE(0x200)]['y']+=(viewState[hE(0x21a)]['y']-viewState[hE(0x200)]['y'])*0.2),renderer['draw'](game[hE(0x189)](),viewState);},document['getElementById'](z(0x25c))[z(0x1af)](z(0x235),()=>game[z(0x1f9)]()),document[z(0x216)](z(0x1a5))['addEventListener'](z(0x235),()=>location[z(0x1d2)]()),game['start']();</script>
+<div style="position:fixed;right:6px;bottom:3px;z-index:99999;pointer-events:none;font:11px/1.2 system-ui,sans-serif;color:#fff;opacity:.75;text-shadow:0 0 3px #000,0 0 2px #000">© 2026 Profe Ramiro</div>
+</body>
+</html>

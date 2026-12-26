@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<!-- © 2026 Profe Ramiro (proferamiro.com.ar). Todos los derechos reservados. Prohibido copiar, modificar o volver a publicar sin permiso. -->
+<meta name="author" content="Profe Ramiro">
+<meta name="copyright" content="© 2026 Profe Ramiro">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Principio de Arquímedes – Barca en el Río</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #0d1b0f;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 14px 10px 30px;
+    color: #fff;
+  }
+  h1 { font-size: 1.4rem; color: #a8e6a3; letter-spacing: 1px; margin-bottom: 3px; }
+  .formula-banner {
+    font-size: .95rem; background: rgba(0,0,0,0.4);
+    padding: 5px 20px; border-radius: 30px; margin-bottom: 14px; color: #ddd;
+  }
+  .formula-banner b { color: #ffd166; }
+  .layout { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; justify-content: center; }
+  canvas { border-radius: 14px; box-shadow: 0 0 40px rgba(0,200,80,0.2); display: block; }
+  .panel {
+    background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.13);
+    border-radius: 18px; padding: 20px 18px; width: 270px; backdrop-filter: blur(8px);
+  }
+  .panel h2 { font-size: .9rem; color: #a8e6a3; margin-bottom: 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.12); padding-bottom: 7px; }
+  .ctrl { margin-bottom: 16px; }
+  .ctrl label { display: flex; justify-content: space-between; font-size: .82rem; color: #bcd; margin-bottom: 5px; }
+  .ctrl label span { color: #ffd166; font-weight: bold; }
+  input[type=range] { width: 100%; accent-color: #4caf50; cursor: pointer; }
+  .results { background: rgba(0,0,0,0.4); border-radius: 12px; padding: 12px; margin-top: 4px; }
+  .rrow {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.08); font-size: .83rem;
+  }
+  .rrow:last-child { border-bottom: none; }
+  .rrow .lbl { color: #9ac; }
+  .rrow .val { font-weight: bold; color: #fff; }
+  .rrow .val.green  { color: #06f7a8; }
+  .rrow .val.yellow { color: #ffd166; }
+  .rrow .val.red    { color: #ff6b6b; }
+  .status-bar {
+    margin-top: 12px; padding: 9px 14px; border-radius: 12px; font-size: .85rem;
+    font-weight: bold; text-align: center; transition: background .4s, color .4s;
+  }
+  .status-ok    { background: rgba(6,247,168,0.15); border: 1px solid rgba(6,247,168,0.4); color: #06f7a8; }
+  .status-warn  { background: rgba(255,209,102,0.15); border: 1px solid rgba(255,209,102,0.4); color: #ffd166; }
+  .status-sink  { background: rgba(255,80,80,0.2);  border: 1px solid rgba(255,80,80,0.5);  color: #ff6b6b; }
+  .nota { margin-top: 14px; font-size: .74rem; color: #8ab; line-height: 1.55; }
+  .nota b { color: #ffd166; }
+  #btn-reset {
+    display: none; margin-top: 12px; width: 100%; padding: 9px;
+    background: #4caf50; color: #fff; border: none; border-radius: 10px;
+    font-size: .9rem; font-weight: bold; cursor: pointer;
+  }
+  #btn-reset:hover { background: #388e3c; }
+</style>
+</head>
+<body>
+
+<h1>🚣 Principio de Arquímedes – Río de la Selva</h1>
+<div class="formula-banner">
+  <b>F<sub>empuje</sub> = ρ<sub>fluido</sub> · V<sub>sumergido</sub> · g</b>
+</div>
+
+<div class="layout">
+  <canvas id="c" width="560" height="480"></canvas>
+
+  <div class="panel">
+    <h2>⚙️ Variables</h2>
+
+    <div class="ctrl">
+      <label>Volumen de la barca (V)<span id="lbl-v">0.40 m³</span></label>
+      <input type="range" id="sl-v" min="0.10" max="0.60" step="0.01" value="0.50">
+    </div>
+
+    <div class="results">
+      <div class="rrow">
+        <span class="lbl">Masa total (barca+persona+perro)</span>
+        <span class="val yellow">365 kg</span>
+      </div>
+      <div class="rrow">
+        <span class="lbl">ρ agua</span>
+        <span class="val">1000 kg/m³</span>
+      </div>
+      <div class="rrow">
+        <span class="lbl">V sumergido mínimo</span>
+        <span class="val yellow">0.365 m³</span>
+      </div>
+      <div class="rrow">
+        <span class="lbl">Volumen barca (V)</span>
+        <span class="val" id="r-v">0.50 m³</span>
+      </div>
+      <div class="rrow">
+        <span class="lbl">Fracción sumergida</span>
+        <span class="val" id="r-frac">73%</span>
+      </div>
+      <div class="rrow">
+        <span class="lbl">⬇ Altura sumergida</span>
+        <span class="val red" id="r-hsub">—</span>
+      </div>
+      <div class="rrow">
+        <span class="lbl">⬆ Altura libre (borde)</span>
+        <span class="val green" id="r-hrem">—</span>
+      </div>
+      <div class="rrow">
+        <span class="lbl">F empuje</span>
+        <span class="val green" id="r-fe">—</span>
+      </div>
+      <div class="rrow">
+        <span class="lbl">Peso total</span>
+        <span class="val">3581 N</span>
+      </div>
+    </div>
+
+    <div id="status-bar" class="status-bar status-ok">✅ La barca flota</div>
+    <button id="btn-reset" onclick="resetSim()">🔄 Reiniciar</button>
+
+    <div class="nota">
+      <b>Masa total</b> = barca (80) + carga extra (200) + persona (70) + perro (15) = <b>365 kg</b><br><br>
+      <b>V mínimo</b> = 365 ÷ 1000 = <b>0.365 m³</b><br><br>
+      Si el volumen baja de ese valor, el empuje no alcanza → la barca se hunde.
+    </div>
+  </div>
+</div>
+
+<script>const P=S;(function(B,l){const R=S,z=B();while(!![]){try{const C=parseInt(R(0xdb))/0x1+parseInt(R(0xa4))/0x2*(-parseInt(R(0x82))/0x3)+parseInt(R(0xc1))/0x4*(-parseInt(R(0xd7))/0x5)+-parseInt(R(0xba))/0x6+-parseInt(R(0xe4))/0x7+-parseInt(R(0x83))/0x8*(-parseInt(R(0x9c))/0x9)+parseInt(R(0xb6))/0xa;if(C===l)break;else z['push'](z['shift']());}catch(o){z['push'](z['shift']());}}}(k,0x81e1d));const M_TOTAL=0x16d,RHO=0x3e8,G=9.81,V_SINK=M_TOTAL/RHO,BASE_BD_M=0.4,canvas=document[P(0x7c)]('c'),ctx=canvas[P(0xe1)]('2d'),W=canvas[P(0xb9)],H=canvas[P(0xd6)];let boatVol=0.5,sinking=![],sinkY=0x0,sinkSpeed=0x0,bubbles=[],gameOver=![],tick=0x0,wavePhase=0x0;const WATER_Y=0x11d,BANK_W=0x5a,BASE_BW=0x8c,BASE_BD=0x2a;function boatScale(B){const m=P;return Math[m(0xd9)](B/0.4);}function boatDims(B){const l=boatScale(B);return{'bw':BASE_BW*l,'bd':BASE_BD*l};}const slV=document['getElementById']('sl-v');slV[P(0x9d)](P(0xce),()=>{const M=P;if(gameOver)return;boatVol=parseFloat(slV[M(0x9b)]),updateUI();});function updateUI(){const c=P,B=boatVol,l=Math['min'](0x1,V_SINK/B),z=Math[c(0xd9)](B/0.4),C=BASE_BD_M*z,o=C*l,a=C*(0x1-l);document[c(0x7c)](c(0x93))['textContent']=B[c(0xa3)](0x2)+'\x20m³',document[c(0x7c)](c(0x92))[c(0xa6)]=B[c(0xa3)](0x2)+c(0xab),document[c(0x7c)]('r-frac')['textContent']=(l*0x64)[c(0xa3)](0x0)+'%',document['getElementById']('r-fe')['textContent']=(RHO*Math[c(0x89)](B,V_SINK)*G)[c(0xa3)](0x0)+'\x20N',document[c(0x7c)](c(0xa9))[c(0xa6)]=o[c(0xa3)](0x3)+'\x20m',document[c(0x7c)](c(0x94))[c(0xa6)]=a['toFixed'](0x3)+'\x20m';const h=document[c(0x7c)](c(0xd2));h['className']=c(0xc2)+(l>=0.9?'red':l>=0.6?'yellow':'green'),document[c(0x7c)](c(0x94))[c(0xd8)]='val\x20'+(a<0.05?'red':a<0.12?c(0xda):'green');const I=document[c(0x7c)](c(0xa5));if(B>=V_SINK*1.3)I[c(0xa6)]='✅\x20La\x20barca\x20flota\x20con\x20holgura',I[c(0xd8)]='status-bar\x20status-ok';else B>=V_SINK?(I[c(0xa6)]=c(0xbf),I[c(0xd8)]='status-bar\x20status-warn'):(I['textContent']=c(0xb4),I[c(0xd8)]=c(0xb2));}function resetSim(){const g=P;sinking=![],sinkY=0x0,sinkSpeed=0x0,bubbles=[],gameOver=![],boatVol=0.5,slV[g(0x9b)]=g(0x9f),slV[g(0xb1)]=![],document[g(0x7c)]('btn-reset')[g(0x8a)][g(0xde)]=g(0x97),updateUI();}function k(){const k2=['iZjLn2qZmG','AgvPz2H0','mJm5odyZme5bANvLDa','y2XHC3noyw1L','y2jYDa','EwvSBg93','ndKZmJG0ExLZs3Pi','iZrLmZqYzq','BgvMDa','zgLZCgXHEq','zMLSBfrLEhq','BgLUzvrV','z2v0q29UDgv4Da','i2zMnMi2yG','ChvZAa','nJG4otK4mwjKBhz5sa','mtDWEcbZyw5ZlxnLCMLM','z2v0rwXLBwvUDej5swq','i2u1mZKZnq','CMvZDg9Yzq','i2zMzde2nG','zM9YrwfJAa','CMLNAhq','ntmXmJfIrwzMAe0','mta1otKYD2rhyMj5','Eu9MzG','C3rYB2TLu3r5Bgu','C2v0tgLUzurHC2G','BgLUzvDPzhrO','BgLMzq','BwLU','C3r5Bgu','zM9UDa','zwXSAxbZzq','iZnLmJCYmW','i2eXodG3zG','ywrKq29SB3jtDg9W','iZHKnMu2mW','iZzKngmYyq','CI12','BgjSlxy','CI1OCMvT','zMLSDgvY','CM91BMq','BM9Uzq','iZHKnMu0yq','iZu1ogiYzG','y2XPCa','DMfSDwu','ndmYuMjbr015','ywrKrxzLBNrmAxn0zw5LCG','Dgv4DefSAwDU','mc41ma','CMDIysGYmcW2mcWXmJaSmc40nsK','z2XVyMfSqwXWAge','zMLSBa','Dg9gAxHLza','mZr3sKD0wue','C3rHDhvZlwjHCG','Dgv4DenVBNrLBNq','zMLSBfjLy3q','i2e4ztzHmW','CI1OC3vI','iZC5ntu0oa','ig3cSW','i2y5ytGYnq','yMv6AwvYq3vYDMvuBW','i2y0ytq2ma','iZrHogyZma','CMDIysGWldaSmcWWlJe1kq','zgLZywjSzwq','C3rHDhvZlwjHCIbZDgf0DxmTC2LUAW','CMfUzg9T','8j+sGcdcOuXHigjHCMnHihnLigH1BMrLiq','i2zModbHyG','mti3mZm5mJbzC1jLq0m','C2f2zq','iZfHmweXyq','D2LKDgG','nJmZnJe4DfPsywXU','C3rYB2TL','Bw92zvrV','iZbKndDHmq','iZm4oguZyW','4PQG77IpimkHug9JBYbTyxjNzw4HienHC2KGC2uGAhvUzgu','mtrWEcbZyw5ZlxnLCMLM','nefKC2fVzq','DMfSia','i2zMzG','yMvNAw5qyxrO','yxjJ','CMvJDa','yNrUlxjLC2v0','i2eXodu2yq','BgLUzunHCa','iZa2zJDHoa','y3jLyxrLtgLUzwfYr3jHzgLLBNq','iZe5nZzKmG','y29S','Aw5WDxq','iZvKndaZnW','iZfHm2eXyq','y2vUDgvY','CI1MCMfJ','i2jJywfHna','zMLSBfn0EwXL'];k=function(){return k2;};return k();}function spawnBubbles(B,l,z){const e=P;for(let C=0x0;C<z;C++){bubbles[e(0xe3)]({'x':B+(Math[e(0xb3)]()-0.5)*0x28,'y':l+Math['random']()*0xa,'vy':-(0.5+Math['random']()*1.5),'r':0x2+Math[e(0xb3)]()*0x4,'life':0x1});}}function updateBubbles(){const F=P;bubbles=bubbles[F(0x95)](B=>B[F(0x88)]>0.05),bubbles[F(0x80)](B=>{B['x']+=Math['sin'](B['y']*0.1)*0.5,B['y']+=B['vy'],B['life']-=0.012;});}function drawSky(){const t=P,B=ctx[t(0xcb)](0x0,0x0,0x0,WATER_Y);B['addColorStop'](0x0,t(0xd0)),B[t(0x8f)](0.5,'#2d6a2d'),B[t(0x8f)](0x1,t(0xaf)),ctx[t(0xd4)]=B,ctx[t(0xa7)](0x0,0x0,W,WATER_Y);}function drawWater(){const r=P,B=ctx['createLinearGradient'](0x0,WATER_Y,0x0,H);B[r(0x8f)](0x0,'#1565c0'),B[r(0x8f)](0.3,r(0xcc)),B[r(0x8f)](0x1,r(0xbd)),ctx['fillStyle']=B,ctx['fillRect'](0x0,WATER_Y,W,H-WATER_Y),ctx[r(0x85)]='rgba(100,180,255,0.18)',ctx[r(0x87)]=1.5;for(let l=0x0;l<0x5;l++){const z=WATER_Y+0x14+l*0x1c;ctx[r(0xc4)]();for(let C=BANK_W;C<=W-BANK_W;C+=0x2){const o=z+Math['sin'](C*0.04+wavePhase+l)*2.5;C===BANK_W?ctx['moveTo'](C,o):ctx[r(0xe0)](C,o);}ctx[r(0xbb)]();}}function drawSurface(){const T=P;ctx['strokeStyle']='rgba(150,210,255,0.6)',ctx['lineWidth']=0x2,ctx['beginPath']();for(let B=BANK_W;B<=W-BANK_W;B+=0x2){const l=WATER_Y+Math['sin'](B*0.05+wavePhase)*2.5;B===BANK_W?ctx['moveTo'](B,l):ctx[T(0xe0)](B,l);}ctx[T(0xbb)]();}function drawBank(B){const b=P,l=B===b(0xdd),z=l?0x0:W-BANK_W,C=ctx[b(0xcb)](z,WATER_Y,z,H);C['addColorStop'](0x0,b(0xcf)),C[b(0x8f)](0x1,'#3e2723'),ctx['fillStyle']=C,ctx[b(0xa7)](z,WATER_Y,BANK_W,H-WATER_Y),ctx['fillStyle']='#33691e',ctx[b(0xa7)](z,WATER_Y-0xa,BANK_W,0xe),ctx['strokeStyle']=b(0xdc),ctx[b(0x87)]=0x2;const o=0x5;for(let h=0x0;h<o;h++){const v=z+(l?BANK_W*0.4:BANK_W*0.6)+(Math['random']()-0.5)*0x1e,I=WATER_Y+0x5+h*0x8;ctx['beginPath'](),ctx['moveTo'](v,WATER_Y),ctx[b(0xe0)](v+(l?-0xa:0xa),I),ctx['stroke']();}const a=l?[{'x':0x14,'h':0x82},{'x':0x37,'h':0x96},{'x':0x50,'h':0x78},{'x':0x1e,'h':0x5a}]:[{'x':W-0x14,'h':0x87},{'x':W-0x37,'h':0x9b},{'x':W-0x4e,'h':0x73},{'x':W-0x23,'h':0x5f}];a[b(0x80)](O=>drawJungleTree(O['x'],WATER_Y-0x8,O['h'])),drawFerns(z,BANK_W,l);}function S(B,l){B=B-0x7b;const z=k();let C=z[B];if(S['qEmHjq']===undefined){var o=function(h){const v='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=';let I='',O='';for(let u=0x0,A,N,X=0x0;N=h['charAt'](X++);~N&&(A=u%0x4?A*0x40+N:N,u++%0x4)?I+=String['fromCharCode'](0xff&A>>(-0x2*u&0x6)):0x0){N=v['indexOf'](N);}for(let k=0x0,U=I['length'];k<U;k++){O+='%'+('00'+I['charCodeAt'](k)['toString'](0x10))['slice'](-0x2);}return decodeURIComponent(O);};S['CiBXcR']=o,S['vzcNCU']={},S['qEmHjq']=!![];}const a=z[0x0];S['fQaJIq']!==a&&(S['vzcNCU']={},S['fQaJIq']=a);const W=S['vzcNCU'][B];return W===undefined?(C=S['CiBXcR'](C),S['vzcNCU'][B]=C):C=W,C;}function drawJungleTree(B,l,z){const D=P;ctx[D(0xd4)]='#4e342e',ctx['fillRect'](B-0x5,l-z*0.5,0xa,z*0.5);const C=[{'r':z*0.4,'col':'#1b5e20','yOff':-z*0.8},{'r':z*0.35,'col':D(0xd5),'yOff':-z*0.9},{'r':z*0.28,'col':D(0xbe),'yOff':-z*0x1},{'r':z*0.22,'col':'#43a047','yOff':-z*1.08}];C[D(0x80)](o=>{const s=D;ctx[s(0xd4)]=o[s(0xcd)],ctx[s(0xc4)](),ctx[s(0x8c)](B,l+o[s(0x84)],o['r'],o['r']*0.65,0x0,0x0,Math['PI']*0x2),ctx['fill']();}),ctx[D(0x85)]=D(0x99),ctx[D(0x87)]=1.5;for(let o=-0x1;o<=0x1;o++){const a=B+o*0x12;ctx['beginPath'](),ctx['moveTo'](a,l-z*0.6),ctx[D(0xad)](a-0x8,l-z*0.4,a+0x8,l-z*0.2,a-0x4,l-0xa),ctx['stroke']();}ctx[D(0xd4)]='#66bb6a';for(let I=-0x1;I<=0x1;I++){const O=B+I*0x12-0x4,u=l-z*0.3;ctx[D(0xc4)](),ctx['ellipse'](O,u,0x7,0x4,Math['PI']/0x6,0x0,Math['PI']*0x2),ctx['fill']();}}function drawFerns(B,l,z){const d=P,C=z?[0xf,0x28,0x41]:[W-0xf,W-0x28,W-0x41];ctx[d(0xd4)]=d(0x99),C['forEach'](o=>{const y=d;for(let h=-0x3c;h<=0x3c;h+=0x14){const v=h*Math['PI']/0xb4;ctx['beginPath'](),ctx[y(0xbc)](o,WATER_Y-0x8),ctx['quadraticCurveTo'](o+Math['sin'](v)*0x14,WATER_Y-0x19,o+Math['sin'](v)*0x1e,WATER_Y-0xf),ctx['lineWidth']=1.5,ctx[y(0x85)]='#66bb6a',ctx['stroke']();}});}function drawMonkey(){const i=P,B=0x3e,l=WATER_Y-0x6c;ctx['fillStyle']=i(0xaa),ctx[i(0xc4)](),ctx[i(0x8c)](B,l+0x12,0xa,0xd,0x0,0x0,Math['PI']*0x2),ctx['fill'](),ctx[i(0xd4)]=i(0x90),ctx[i(0xc4)](),ctx['arc'](B,l,0xb,0x0,Math['PI']*0x2),ctx[i(0xa2)](),ctx[i(0xd4)]='#d7a98a',ctx['beginPath'](),ctx['ellipse'](B,l+0x3,0x7,0x6,0x0,0x0,Math['PI']*0x2),ctx['fill'](),ctx[i(0xd4)]=i(0xb8),ctx['beginPath'](),ctx['arc'](B-0x3,l-0x1,0x2,0x0,Math['PI']*0x2),ctx[i(0xa2)](),ctx[i(0xc4)](),ctx[i(0xc5)](B+0x3,l-0x1,0x2,0x0,Math['PI']*0x2),ctx[i(0xa2)](),ctx['fillStyle']=i(0xc3),ctx['beginPath'](),ctx['arc'](B-0x2,l-0x2,0.8,0x0,Math['PI']*0x2),ctx['fill'](),ctx[i(0xc4)](),ctx[i(0xc5)](B+0x4,l-0x2,0.8,0x0,Math['PI']*0x2),ctx['fill'](),ctx[i(0xd4)]='#8d6e63',ctx[i(0xc4)](),ctx['arc'](B-0xb,l,0x4,0x0,Math['PI']*0x2),ctx['fill'](),ctx[i(0xc4)](),ctx[i(0xc5)](B+0xb,l,0x4,0x0,Math['PI']*0x2),ctx[i(0xa2)](),ctx[i(0x85)]=i(0xaa),ctx[i(0x87)]=0x3,ctx[i(0xc9)]=i(0x96),ctx[i(0xc4)](),ctx['moveTo'](B+0x9,l+0x8),ctx[i(0xe0)](B+0x16,l-0xf),ctx[i(0xbb)](),ctx['beginPath'](),ctx[i(0xbc)](B,l+0x1e),ctx[i(0xad)](B+0x14,l+0x28,B+0x1e,l+0x19,B+0x16,l+0xf),ctx['stroke']();}function drawBoat(B,l){const f=P,{bw:z,bd:C}=boatDims(B),o=W/0x2,a=Math[f(0x89)](0x1,V_SINK/B),h=C*a,I=WATER_Y+h+l;ctx[f(0xd4)]=f(0xb0),ctx['beginPath'](),ctx['ellipse'](o,WATER_Y+0x6,z*0.45,0x7,0x0,0x0,Math['PI']*0x2),ctx[f(0xa2)](),ctx[f(0xb7)]();if(!sinking||l<C*0x2){const O=z,u=z*0.75,A=I-C;ctx['fillStyle']=f(0x98),ctx[f(0xc4)](),ctx[f(0xbc)](o-O/0x2,A),ctx[f(0xe0)](o+O/0x2,A),ctx[f(0xe0)](o+u/0x2,I),ctx[f(0xe0)](o-u/0x2,I),ctx['closePath'](),ctx[f(0xa2)]();const N=WATER_Y+l;A<N&&(ctx[f(0xb7)](),ctx[f(0xc4)](),ctx[f(0xc6)](o-O/0x2-0x5,N,O+0xa,C+0x5),ctx[f(0x9a)](),ctx['fillStyle']=f(0xa0),ctx['beginPath'](),ctx[f(0xbc)](o-O/0x2,A),ctx['lineTo'](o+O/0x2,A),ctx['lineTo'](o+u/0x2,I),ctx['lineTo'](o-u/0x2,I),ctx['closePath'](),ctx[f(0xa2)](),ctx['restore']());ctx['strokeStyle']=f(0x91),ctx['lineWidth']=1.2;for(let J=0x0;J<0x4;J++){const L=A+(J+0x1)*(C/0x5),Q=O-(O-u)*(J/0x4);ctx['beginPath'](),ctx['moveTo'](o-Q/0x2,L),ctx[f(0xe0)](o+Q/0x2,L),ctx[f(0xbb)]();}ctx[f(0xd4)]='#a1856a',ctx['fillRect'](o-O/0x2-0x3,A-0x5,O+0x6,0x7),ctx['fillStyle']=f(0xd3),ctx['fillRect'](o-O/0x2-0x3,A-0x5,O+0x6,0x2),ctx[f(0xd4)]='#7b5e3a',ctx[f(0xa7)](o-O/0x2+0x8,A+0x2,O-0x10,C*0.45);const X=o-0x16,U=A-0x2;drawPerson(X,U);const Z=o+0x16;drawDog(Z,A+0x2),ctx[f(0x85)]=f(0xc8),ctx[f(0x87)]=0x3,ctx[f(0xc4)](),ctx['moveTo'](o-O/0x2+0x5,A),ctx[f(0xe0)](o-O/0x2-0x14,WATER_Y+0xa+l),ctx[f(0xbb)](),ctx[f(0xd4)]=f(0xaa),ctx['beginPath'](),ctx['ellipse'](o-O/0x2-0x14,WATER_Y+0xe+l,0xa,0x4,-0.4,0x0,Math['PI']*0x2),ctx[f(0xa2)]();if(!sinking){const Y=o+O/0x2+0x10;drawSubArrow(Y,A,I,a);}}return ctx[f(0x7e)](),{'bw':z,'bd':C,'boatY':I,'hullTop':I-C};}function drawPerson(B,l){const K=P;ctx['fillStyle']=K(0x7d),ctx[K(0xc4)](),ctx[K(0x8c)](B,l-0x12,0x7,0xb,0x0,0x0,Math['PI']*0x2),ctx[K(0xa2)](),ctx[K(0xd4)]=K(0xae),ctx[K(0xc4)](),ctx[K(0xc5)](B,l-0x20,0x8,0x0,Math['PI']*0x2),ctx[K(0xa2)](),ctx[K(0xd4)]=K(0x8d),ctx[K(0xc4)](),ctx[K(0xc5)](B,l-0x23,0x8,Math['PI'],0x0),ctx['fill'](),ctx[K(0xd4)]='#1a1a1a',ctx[K(0xc4)](),ctx['arc'](B-0x3,l-0x21,1.5,0x0,Math['PI']*0x2),ctx[K(0xa2)](),ctx['beginPath'](),ctx[K(0xc5)](B+0x3,l-0x21,1.5,0x0,Math['PI']*0x2),ctx[K(0xa2)](),ctx[K(0x85)]=K(0x7d),ctx[K(0x87)]=0x4,ctx['lineCap']=K(0x96),ctx[K(0xc4)](),ctx['moveTo'](B-0x7,l-0x16),ctx[K(0xe0)](B-0xe,l-0xe),ctx[K(0xbb)](),ctx[K(0xc4)](),ctx[K(0xbc)](B+0x7,l-0x16),ctx['lineTo'](B+0xe,l-0xe),ctx[K(0xbb)](),ctx['strokeStyle']='#1565c0',ctx['lineWidth']=0x4,ctx[K(0xc4)](),ctx[K(0xbc)](B,l-0x8),ctx['lineTo'](B-0x5,l+0x2),ctx[K(0xbb)](),ctx[K(0xc4)](),ctx[K(0xbc)](B,l-0x8),ctx[K(0xe0)](B+0x5,l+0x2),ctx[K(0xbb)](),ctx[K(0xd4)]='#f9a825',ctx[K(0xc4)](),ctx['ellipse'](B,l-0x28,0xb,0x4,0x0,0x0,Math['PI']*0x2),ctx['fill'](),ctx[K(0xd4)]=K(0xac),ctx[K(0xa7)](B-0x6,l-0x34,0xc,0xe);}function drawDog(B,l){const w=P;ctx[w(0xd4)]=w(0x8e),ctx[w(0xc4)](),ctx['ellipse'](B,l-0x5,0xd,0x7,0x0,0x0,Math['PI']*0x2),ctx[w(0xa2)](),ctx[w(0xd4)]='#bcaaa4',ctx['beginPath'](),ctx['arc'](B+0xc,l-0x9,0x7,0x0,Math['PI']*0x2),ctx[w(0xa2)](),ctx[w(0xd4)]='#d7ccc8',ctx[w(0xc4)](),ctx[w(0x8c)](B+0x11,l-0x7,0x5,3.5,0.2,0x0,Math['PI']*0x2),ctx['fill'](),ctx['fillStyle']=w(0xb8),ctx['beginPath'](),ctx['arc'](B+0x13,l-0x8,1.5,0x0,Math['PI']*0x2),ctx[w(0xa2)](),ctx[w(0xd4)]='#1a1a1a',ctx['beginPath'](),ctx[w(0xc5)](B+0xe,l-0xb,1.5,0x0,Math['PI']*0x2),ctx[w(0xa2)](),ctx['fillStyle']='#8d6e63',ctx['beginPath'](),ctx['moveTo'](B+0x8,l-0xe),ctx[w(0xe0)](B+0x5,l-0x4),ctx[w(0xe0)](B+0xd,l-0xe),ctx['closePath'](),ctx[w(0xa2)](),ctx[w(0x85)]=w(0x8e),ctx['lineWidth']=0x3,ctx['lineCap']=w(0x96),[-0x8,-0x2,0x4,0xa][w(0x80)](z=>{const q=w;ctx[q(0xc4)](),ctx[q(0xbc)](B+z,l),ctx[q(0xe0)](B+z,l+0x8),ctx[q(0xbb)]();}),ctx[w(0x85)]=w(0x8e),ctx['lineWidth']=0x3,ctx[w(0xc4)](),ctx['moveTo'](B-0xc,l-0x5),ctx[w(0xad)](B-0x16,l-0xf,B-0x14,l-0x16,B-0xe,l-0x12),ctx[w(0xbb)]();}function drawSubArrow(B,l,z,C){const x=P,o=z-l,a=o*C,h=WATER_Y,v=WATER_Y+a;ctx[x(0xd4)]=C>=0.9?x(0xe2):C>=0.6?x(0x7f):'#06f7a8',ctx[x(0x8b)]='bold\x2010px\x20sans-serif',ctx[x(0x9e)]='left',ctx['fillText']('▼\x20'+(C*0x64)[x(0xa3)](0x0)+'%',B+0x8,WATER_Y+a/0x2+0x4),ctx[x(0x85)]=C>=0.9?x(0xe2):C>=0.6?x(0x7f):x(0xca),ctx[x(0x87)]=1.5,ctx[x(0x86)]([0x3,0x2]),ctx[x(0xc4)](),ctx['moveTo'](B,h),ctx[x(0xe0)](B,v),ctx['stroke'](),ctx[x(0x86)]([]),ctx[x(0xc4)](),ctx[x(0xbc)](B-0x4,h),ctx['lineTo'](B+0x4,h),ctx[x(0xbc)](B-0x4,v),ctx['lineTo'](B+0x4,v),ctx[x(0xbb)]();}const lilies=[{'x':0x8c,'r':0xe},{'x':0xaa,'r':0xa},{'x':0x19a,'r':0xc},{'x':0x1b8,'r':0x10}];function drawLilypads(){const n=P;lilies[n(0x80)](B=>{const j=n;ctx[j(0xd4)]=j(0xd5),ctx[j(0xc4)](),ctx[j(0x8c)](B['x'],WATER_Y+0x4,B['r'],B['r']*0.45,0x0,0x0,Math['PI']*0x2),ctx['fill'](),ctx[j(0xd4)]=j(0xb5),ctx['beginPath'](),ctx[j(0xc5)](B['x'],WATER_Y+0x2,0x4,0x0,Math['PI']*0x2),ctx['fill']();});}function drawBubbles(){const V=P;bubbles[V(0x80)](B=>{const E=V;ctx[E(0xa1)]=B[E(0x88)]*0.7,ctx[E(0x85)]='rgba(150,210,255,0.9)',ctx[E(0x87)]=1.2,ctx[E(0xc4)](),ctx['arc'](B['x'],B['y'],B['r'],0x0,Math['PI']*0x2),ctx['stroke']();}),ctx['globalAlpha']=0x1;}function drawGameOver(){const k0=P;ctx[k0(0xd4)]='rgba(0,0,0,0.55)',ctx[k0(0xa7)](0x0,0x0,W,H),ctx['fillStyle']=k0(0xe2),ctx['font']='bold\x2036px\x20sans-serif',ctx[k0(0x9e)]=k0(0xd1),ctx[k0(0xdf)]('💀\x20¡La\x20barca\x20se\x20hundió!',W/0x2,H/0x2-0x14),ctx[k0(0xd4)]=k0(0x7f),ctx['font']=k0(0x7b),ctx[k0(0xdf)]('El\x20empuje\x20fue\x20insuficiente\x20para\x20sostener\x20165\x20kg',W/0x2,H/0x2+0x14),ctx[k0(0xd4)]=k0(0xa8),ctx['font']=k0(0xc0),ctx['fillText']('F_empuje\x20<\x20Peso\x20\x20→\x20\x20La\x20barca\x20no\x20flota',W/0x2,H/0x2+0x32);}function loop(){const k1=P;ctx['clearRect'](0x0,0x0,W,H),wavePhase+=0.025,drawSky(),drawBank(k1(0xdd)),drawBank(k1(0x81)),drawMonkey(),drawWater(),drawLilypads(),drawSurface();const B=boatVol>=V_SINK;!sinking&&!B&&!gameOver&&(sinking=!![],sinkSpeed=0.4,slV['disabled']=!![],document[k1(0x7c)](k1(0xc7))['style'][k1(0xde)]='block');if(sinking){sinkY+=sinkSpeed,sinkSpeed+=0.18;if(tick%0x3===0x0)spawnBubbles(W/0x2,WATER_Y+sinkY*0.3,0x3);sinkY>0xdc&&(gameOver=!![],sinking=![]);}drawBoat(boatVol,sinkY),drawBubbles(),updateBubbles();if(gameOver)drawGameOver();tick++,requestAnimationFrame(loop);}updateUI(),loop();</script>
+<div style="position:fixed;right:6px;bottom:3px;z-index:99999;pointer-events:none;font:11px/1.2 system-ui,sans-serif;color:#fff;opacity:.75;text-shadow:0 0 3px #000,0 0 2px #000">© 2026 Profe Ramiro</div>
+</body>
+</html>

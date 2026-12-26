@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- © 2026 Profe Ramiro (proferamiro.com.ar). Todos los derechos reservados. Prohibido copiar, modificar o volver a publicar sin permiso. -->
+<meta name="author" content="Profe Ramiro">
+<meta name="copyright" content="© 2026 Profe Ramiro">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>El Tablón en Equilibrio — Equilibrio</title>
+<style>
+:root {
+  --azul-marino: #191A2D;
+  --turquesa: #46A9A4;
+  --marron-madera: #5A3E26;
+  --marron-oscuro: #2B2520;
+  --azul-acero: #325365;
+  --verde-azulado: #507C74;
+  --negro: #0A0A0D;
+  --naranja: #DA5D29;
+  --color-fondo: var(--azul-marino);
+  --color-tarjeta: var(--marron-madera);
+  --color-texto: #ECE7DC;
+  --color-borde: var(--turquesa);
+  --radio-borde: 12px;
+  --sombra-suave: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --fuente-base: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --pixel-madera-oscura: var(--marron-oscuro);
+  --pixel-madera-clara: var(--marron-madera);
+  --pixel-pergamino: var(--azul-acero);
+  --pixel-sombra: var(--negro);
+  --pixel-dorado: var(--naranja);
+  --pixel-exito: #4CAF50;
+  --pixel-peligro: #B52121;
+  --fuente-pixel-titulo: 'Trebuchet MS', 'Segoe UI', sans-serif;
+  --fuente-pixel-texto: 'Courier New', 'Consolas', monospace;
+}
+body {
+  margin: 0;
+  font-family: var(--fuente-base);
+  color: var(--color-texto);
+  background: var(--color-fondo);
+}
+.panel {
+  background: var(--color-tarjeta);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-borde);
+  box-shadow: var(--sombra-suave);
+  padding: 16px;
+  color: var(--color-texto);
+}
+.boton {
+  font-family: var(--fuente-base);
+  border: none;
+  border-radius: var(--radio-borde);
+  padding: 10px 18px;
+  font-size: 15px;
+  cursor: pointer;
+  background: var(--naranja);
+  color: #fff;
+}
+.boton:hover {
+  opacity: 0.85;
+}
+.boton:disabled {
+  background: var(--marron-oscuro);
+  color: var(--color-texto);
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.ui-slider {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+.ui-slider label {
+  font-size: 14px;
+}
+.panel-metricas .metrica-fila {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  padding: 2px 0;
+}
+.selector-nivel {
+  display: flex;
+  gap: 8px;
+}
+.chip-nivel {
+  font-family: var(--fuente-base);
+  border: 1px solid var(--color-borde);
+  background: var(--color-tarjeta);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.chip-nivel.activo {
+  background: var(--color-texto);
+  color: var(--color-tarjeta);
+}
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+.modal-overlay.oculto {
+  display: none;
+}
+.modal-contenido {
+  max-width: 420px;
+  width: 90%;
+}
+.modal-contenido h4 {
+  margin-bottom: 4px;
+}
+.modal-contenido p {
+  margin-top: 0;
+}
+.personaje-guia {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  z-index: 50;
+  pointer-events: none;
+}
+.personaje-guia canvas {
+  width: 72px;
+  height: 72px;
+}
+.burbuja-dialogo {
+  background: var(--pixel-pergamino);
+  border: 3px solid var(--pixel-madera-oscura);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-family: var(--fuente-pixel-texto);
+  font-size: 13px;
+  max-width: 220px;
+  color: var(--color-texto);
+}
+.animacion-final {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 200;
+}
+.animacion-final.oculto {
+  display: none;
+}
+.animacion-final-icono {
+  font-size: 64px;
+  color: var(--pixel-dorado);
+  opacity: 0;
+  text-shadow: 0 0 12px rgba(255, 217, 33, 0.8);
+}
+.animacion-final-activa .animacion-final-icono {
+  animation: celebrar-final 1.1s ease-out;
+}
+@keyframes celebrar-final {
+  0%   { transform: scale(0.4) rotate(0deg); opacity: 0; }
+  25%  { transform: scale(1.3) rotate(-10deg); opacity: 1; }
+  50%  { transform: scale(1.15) rotate(10deg); opacity: 1; }
+  75%  { transform: scale(1.05) rotate(-5deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 0; }
+}
+.escena-intro {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 0;
+  z-index: 150;
+}
+.escena-intro-fondo {
+  max-width: 600px;
+  width: 90%;
+  height: auto;
+  border-radius: var(--radio-borde) var(--radio-borde) 0 0;
+  display: block;
+}
+.escena-intro-tarjeta {
+  max-width: 600px;
+  width: 90%;
+  background: var(--pixel-pergamino);
+  border: 4px solid var(--pixel-madera-oscura);
+  border-top: none;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35);
+  border-radius: 0 0 var(--radio-borde) var(--radio-borde);
+  padding: 16px 20px;
+  color: var(--color-texto);
+}
+.escena-intro-tarjeta h2 {
+  font-family: var(--fuente-pixel-titulo);
+  letter-spacing: 0.03em;
+  margin: 0 0 8px;
+}
+.escena-intro-texto {
+  font-family: var(--fuente-pixel-texto);
+  font-size: 14px;
+  line-height: 1.5;
+}
+</style>
+<style>
+body {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 16px;
+}
+.cabecera-juego {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.cabecera-juego h1 {
+  font-size: 22px;
+}
+.contenedor-nivel {
+  margin-bottom: 16px;
+}
+.area-juego {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 16px;
+}
+.escena {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+#canvasEscena {
+  width: 100%;
+  height: auto;
+  background: #325365;
+  border-radius: var(--radio-borde);
+}
+.meta-texto {
+  font-size: 14px;
+  opacity: 0.8;
+  margin: 0;
+}
+.panel-lateral {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.eleccion-prediccion {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.eleccion-prediccion .boton.activo {
+  outline: 3px solid var(--color-texto);
+}
+.acciones {
+  display: flex;
+  gap: 8px;
+}
+.resultado {
+  min-height: 20px;
+  font-weight: bold;
+  margin: 0;
+}
+.resultado.exito {
+  color: #2f9e44;
+}
+.resultado.fallo {
+  color: #d64545;
+}
+@media (max-width: 720px) {
+  .area-juego {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+<body>
+
+<header class="cabecera-juego">
+  <h1>El Tablón en Equilibrio</h1>
+  <button class="boton" id="btnAyuda">?</button>
+</header>
+
+<div id="contenedorNivel" class="contenedor-nivel"></div>
+
+<main class="area-juego">
+  <section class="escena panel">
+    <canvas id="canvasEscena" width="500" height="220"></canvas>
+    <p id="metaTexto" class="meta-texto"></p>
+  </section>
+
+  <aside class="panel-lateral">
+    <div id="controles" class="panel"></div>
+    <div id="metricas"></div>
+
+    <div class="acciones">
+      <button class="boton" id="btnProbar">Probar</button>
+      <button class="boton" id="btnReiniciar">Reiniciar</button>
+    </div>
+
+    <p id="resultado" class="resultado"></p>
+  </aside>
+</main>
+
+<script>const j=S;(function(B,l){const n=S,z=B();while(!![]){try{const C=parseInt(n(0x152))/0x1*(parseInt(n(0x1cb))/0x2)+-parseInt(n(0x159))/0x3*(parseInt(n(0x179))/0x4)+-parseInt(n(0x181))/0x5+parseInt(n(0x1b6))/0x6+parseInt(n(0x180))/0x7*(parseInt(n(0x18e))/0x8)+-parseInt(n(0x182))/0x9*(parseInt(n(0x1a7))/0xa)+parseInt(n(0x176))/0xb;if(C===l)break;else z['push'](z['shift']());}catch(o){z['push'](z['shift']());}}}(k,0xdf5ad),window[j(0x1a5)]=window[j(0x1a5)]||{},window[j(0x1a5)][j(0x1db)]=(B,l,z)=>Math['min'](Math[j(0x14b)](B,l),z),window[j(0x1a5)][j(0x1b8)]=(B,l,z)=>B+(l-B)*z,window[j(0x1a5)]['mapearRango']=(B,l,z,C,o)=>C+(B-l)*(o-C)/(z-l));function S(B,l){B=B-0x141;const z=k();let C=z[B];if(S['gMBDVy']===undefined){var o=function(h){const v='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=';let I='',O='';for(let u=0x0,A,N,X=0x0;N=h['charAt'](X++);~N&&(A=u%0x4?A*0x40+N:N,u++%0x4)?I+=String['fromCharCode'](0xff&A>>(-0x2*u&0x6)):0x0){N=v['indexOf'](N);}for(let k=0x0,U=I['length'];k<U;k++){O+='%'+('00'+I['charCodeAt'](k)['toString'](0x10))['slice'](-0x2);}return decodeURIComponent(O);};S['yDjWMi']=o,S['LMyhtI']={},S['gMBDVy']=!![];}const a=z[0x0];S['QgIBXl']!==a&&(S['LMyhtI']={},S['QgIBXl']=a);const W=S['LMyhtI'][B];return W===undefined?(C=S['yDjWMi'](C),S['LMyhtI'][B]=C):C=W,C;};window[j(0x1a5)]=window[j(0x1a5)]||{},window[j(0x1a5)]['TEMA_CATEGORIAS']={'mecanica':j(0x1e2),'fluidos':'#1f9e8f','ondas':j(0x20e),'electricidad':j(0x20f),'magnetismo':j(0x1da),'termodinamica':j(0x18b),'optica':'#c2338f','fisicaModerna':'#4338ca'};;window['Fisica']=window['Fisica']||{},window['Fisica'][j(0x165)]=class Vector2{constructor(B=0x0,l=0x0){this['x']=B,this['y']=l;}[j(0x1c7)](B){const V=j;return new window[(V(0x1f7))]['Vector2'](this['x']+B['x'],this['y']+B['y']);}['sub'](B){const E=j;return new window['Fisica'][(E(0x165))](this['x']-B['x'],this['y']-B['y']);}['scale'](B){const k0=j;return new window[(k0(0x1f7))]['Vector2'](this['x']*B,this['y']*B);}['dot'](B){return this['x']*B['x']+this['y']*B['y'];}[j(0x14c)](){const k1=j;return new window[(k1(0x1f7))][(k1(0x165))](this['x'],this['y']);}get[j(0x197)](){const k2=j;return Math[k2(0x1d5)](this['x'],this['y']);}['normalizado'](){const k3=j,B=this[k3(0x197)];return B===0x0?new window[(k3(0x1f7))]['Vector2'](0x0,0x0):this['scale'](0x1/B);}};;window[j(0x1f7)]=window[j(0x1f7)]||{},window[j(0x1f7)][j(0x1ed)]=9.81,window['Fisica'][j(0x1d0)]=1.62,window['Fisica'][j(0x1ee)]=0x3e8,window['Fisica'][j(0x1d1)]=1.225;;window[j(0x218)]=window[j(0x218)]||{},window['Motor'][j(0x141)]=class GameLoop{constructor({actualizar:B,dibujar:l,dtMaximo:dtMaximo=0x1/0x1e}){const k4=j;this[k4(0x198)]=B,this['dibujar']=l,this[k4(0x1c6)]=dtMaximo,this[k4(0x189)]=![],this[k4(0x208)]=0x0,this['_frame']=this[k4(0x1bd)][k4(0x142)](this);}['iniciar'](){const k5=j;if(this['corriendo'])return;this[k5(0x189)]=!![],this['ultimoTiempo']=performance[k5(0x16a)](),requestAnimationFrame(this[k5(0x1bd)]);}['detener'](){this['corriendo']=![];}[j(0x1bd)](B){const k6=j;if(!this['corriendo'])return;const l=Math[k6(0x1df)]((B-this[k6(0x208)])/0x3e8,this[k6(0x1c6)]);this[k6(0x208)]=B,this['actualizar'](l),this[k6(0x1d9)](),requestAnimationFrame(this[k6(0x1bd)]);}};;window[j(0x218)]=window[j(0x218)]||{},window['Motor'][j(0x155)]={'TILE':0x10,'ESCALA':0x3,'rectanguloBloques'(B,l,z,C,o,a,W=window['Motor'][j(0x155)][j(0x17f)]){B['fillStyle']=a,B['fillRect'](l,z,C*W,o*W);},'sombraDitherizada'(B,l,z,C,o,a,W=window['Motor']['PixelArt']['ESCALA']){const k7=j;B['fillStyle']=a;for(let h=0x0;h<o;h++){for(let v=0x0;v<C;v++){(v+h)%0x2===0x0&&B[k7(0x1ef)](l+v*W,z+h*W,W,W);}}}};;window['UI']=window['UI']||{},window['UI'][j(0x16c)]=function({contenedor:B,claseExtra:claseExtra=''}){const k8=j,l=document[k8(0x199)](k8(0x154));return l['className']='panel\x20'['concat'](claseExtra)['trim'](),B['appendChild'](l),l;};;window['UI']=window['UI']||{},window['UI']['Boton']=class Boton{constructor({contenedor:B,texto:l,onClick:z}){const k9=j;this['elemento']=document['createElement']('button'),this['elemento'][k9(0x19c)]=k9(0x193),this['elemento'][k9(0x160)]=l,this[k9(0x1a4)][k9(0x1cd)](k9(0x20b),z),B['appendChild'](this['elemento']);}};;window['UI']=window['UI']||{},window['UI'][j(0x200)]=class Slider{constructor({contenedor:B,etiqueta:l,min:z,max:C,valorInicial:o,paso:paso=0x1,unidad:unidad='',onChange:a}){const kk=j;this[kk(0x17b)]=a,this[kk(0x169)]=l,this['unidad']=unidad,this[kk(0x217)]=document['createElement']('div'),this['raiz'][kk(0x19c)]='ui-slider',this[kk(0x15a)]=document['createElement']('label'),this['_actualizarEtiqueta'](o),this[kk(0x1af)]=document['createElement']('input'),this[kk(0x1af)]['type']='range',this['input'][kk(0x1df)]=z,this[kk(0x1af)][kk(0x14b)]=C,this[kk(0x1af)][kk(0x1c3)]=paso,this[kk(0x1af)][kk(0x1f5)]=o,this[kk(0x1af)][kk(0x1cd)]('input',()=>{const kS=kk,W=parseFloat(this['input'][kS(0x1f5)]);this['_actualizarEtiqueta'](W),this['onChange'](W);}),this[kk(0x217)]['appendChild'](this[kk(0x15a)]),this[kk(0x217)][kk(0x19d)](this[kk(0x1af)]),B['appendChild'](this['raiz']);}[j(0x1ff)](B){const kB=j;this[kB(0x15a)]['textContent']=''['concat'](this[kB(0x169)],':\x20')['concat'](B,'\x20')['concat'](this['unidad'])['trim']();}get[j(0x206)](){const kl=j;return parseFloat(this[kl(0x1af)][kl(0x1f5)]);}};;window['UI']=window['UI']||{},window['UI'][j(0x1e7)]=class PanelMetricas{constructor({contenedor:B,metricas:l}){const kz=j;this[kz(0x217)]=window['UI'][kz(0x16c)]({'contenedor':B,'claseExtra':kz(0x1c2)}),this[kz(0x167)]={},l[kz(0x170)](({clave:z,etiqueta:C,unidad:unidad=''})=>{const kC=kz,o=document['createElement']('div');o['className']=kC(0x150),o[kC(0x173)]='<span>'[kC(0x15d)](C,kC(0x1c1)),this[kC(0x217)]['appendChild'](o),this[kC(0x167)][z]={'elemento':o[kC(0x1e0)]('[data-valor]'),'unidad':unidad};});}[j(0x198)](B,l){const ko=j,z=this[ko(0x167)][B];if(!z)return;z['elemento'][ko(0x160)]=''[ko(0x15d)](l,'\x20')[ko(0x15d)](z[ko(0x1a2)])['trim']();}};;window['UI']=window['UI']||{},window['UI'][j(0x205)]=class GraficoLinea{constructor({canvas:B,maxPuntos:maxPuntos=0xc8,min:l,max:z,color:color=j(0x1e2)}){const ka=j;this[ka(0x1b2)]=B,this['ctx']=B[ka(0x195)]('2d'),this['maxPuntos']=maxPuntos,this[ka(0x1df)]=l,this[ka(0x14b)]=z,this[ka(0x1ec)]=color,this['puntos']=[];}[j(0x1f4)](B){const kW=j;this['puntos']['push'](B);if(this[kW(0x16f)]['length']>this['maxPuntos'])this[kW(0x16f)][kW(0x192)]();this[kW(0x1a1)]();}['_dibujar'](){const kh=j,{ctx:B,canvas:l}=this;B[kh(0x18c)](0x0,0x0,l['width'],l['height']),B[kh(0x1b1)]=this[kh(0x1ec)],B[kh(0x163)]=0x2,B['beginPath'](),this[kh(0x16f)]['forEach']((z,C)=>{const kv=kh,o=C/this['maxPuntos']*l[kv(0x149)],a=window[kv(0x1a5)][kv(0x1db)]((z-this['min'])/(this[kv(0x14b)]-this[kv(0x1df)]),0x0,0x1),W=l[kv(0x1d7)]-a*l[kv(0x1d7)];C===0x0?B[kv(0x15e)](o,W):B['lineTo'](o,W);}),B[kh(0x20d)]();}};;window['UI']=window['UI']||{},window['UI'][j(0x1e3)]=class ModalAyuda{constructor({pregunta:B,controles:l,pista:z}){const kI=j;this[kI(0x1f0)]=document['createElement']('div'),this['overlay'][kI(0x19c)]=kI(0x19b),this[kI(0x1f0)][kI(0x173)]=kI(0x210)['concat'](B,kI(0x216))['concat'](l,kI(0x19f))['concat'](z,kI(0x204)),document[kI(0x174)][kI(0x19d)](this[kI(0x1f0)]),this[kI(0x1f0)]['querySelector'](kI(0x1a3))[kI(0x1cd)](kI(0x20b),()=>this['ocultar']());}[j(0x1e6)](){const kO=j;this[kO(0x1f0)][kO(0x147)]['remove'](kO(0x15c));}[j(0x1e1)](){const ku=j;this['overlay'][ku(0x147)][ku(0x1c7)]('oculto');}};;window['UI']=window['UI']||{},window['UI'][j(0x1d6)]=class ModalExplicacion{constructor({ley:B,formula:l,analogia:z,limitesAnalogia:C,erroresComunes:o}){const kA=j;this['overlay']=document[kA(0x199)]('div'),this[kA(0x1f0)]['className']=kA(0x19b),this[kA(0x1f0)]['innerHTML']=kA(0x151)['concat'](B,kA(0x1bc))[kA(0x15d)](l,kA(0x1fc))['concat'](z,kA(0x188))['concat'](C,kA(0x1ba))[kA(0x15d)](o,'</p>\x0a\x20\x20\x20\x20\x20\x20\x20\x20<button\x20class=\x22boton\x22\x20data-cerrar>Cerrar</button>\x0a\x20\x20\x20\x20\x20\x20</div>'),document['body']['appendChild'](this[kA(0x1f0)]),this['overlay'][kA(0x1e0)](kA(0x1a3))['addEventListener']('click',()=>this['ocultar']());}['mostrar'](){const kN=j;this['overlay']['classList'][kN(0x14a)](kN(0x15c));}['ocultar'](){const kX=j;this[kX(0x1f0)][kX(0x147)][kX(0x1c7)](kX(0x15c));}};;window['UI']=window['UI']||{},window['UI'][j(0x1ac)]=class SelectorNivel{constructor({contenedor:B,onCambio:l}){const kU=j,z=[{'clave':kU(0x17e),'etiqueta':kU(0x186)},{'clave':kU(0x17d),'etiqueta':kU(0x1b3)},{'clave':kU(0x144),'etiqueta':kU(0x1b7)}];this[kU(0x217)]=document['createElement'](kU(0x154)),this[kU(0x217)][kU(0x19c)]='selector-nivel',z['forEach'](({clave:C,etiqueta:o})=>{const kZ=kU,a=document[kZ(0x199)]('button');a[kZ(0x19c)]='chip-nivel',a[kZ(0x160)]=o,a[kZ(0x1cd)]('click',()=>{const kJ=kZ;this[kJ(0x217)][kJ(0x1d4)](kJ(0x1ab))['forEach'](W=>W[kJ(0x147)][kJ(0x14a)]('activo')),a[kJ(0x147)][kJ(0x1c7)]('activo'),l(C);}),this['raiz']['appendChild'](a);}),B[kU(0x19d)](this[kU(0x217)]);}};;window['UI']=window['UI']||{},window['UI']['PersonajeGuia']=class PersonajeGuia{constructor({contenedor:B,dialogos:l}){const kp=j;this[kp(0x172)]=l,this[kp(0x1ea)]=kp(0x1ce),this['tiempo']=0x0,this[kp(0x1fa)]=0x2+Math[kp(0x18a)]()*0x2,this['parpadeando']=![],this[kp(0x209)]=!![],this['raiz']=document['createElement'](kp(0x154)),this[kp(0x217)][kp(0x19c)]=kp(0x1cf),this[kp(0x1b2)]=document['createElement'](kp(0x1b2)),this['canvas']['width']=0x48,this[kp(0x1b2)][kp(0x1d7)]=0x48,this[kp(0x164)]=this['canvas'][kp(0x195)]('2d'),this['burbuja']=document[kp(0x199)]('div'),this['burbuja'][kp(0x19c)]='burbuja-dialogo',this['raiz']['appendChild'](this['canvas']),this[kp(0x217)][kp(0x19d)](this[kp(0x1e9)]),B[kp(0x19d)](this[kp(0x217)]),this['decir'](kp(0x1cc)),this['_animar']=this[kp(0x1a0)][kp(0x142)](this),requestAnimationFrame(this['_animar']);}[j(0x1a9)](B){const kL=j,l=this[kL(0x172)][B];if(!l||l[kL(0x153)]===0x0)return;this[kL(0x1e9)][kL(0x160)]=l[Math[kL(0x1f3)](Math['random']()*l['length'])];}[j(0x191)](){const kQ=j;this['estado']=kQ(0x1d8),this[kQ(0x215)]=0x0,setTimeout(()=>{const kY=kQ;this[kY(0x1ea)]=kY(0x1ce);},0x4b0);}[j(0x207)](){this['activo']=![],this['raiz']['remove']();}['_dibujar'](){const kR=j,B=this[kR(0x164)];B['clearRect'](0x0,0x0,0x48,0x48);const l=this['estado']==='celebrando'?Math[kR(0x18f)](Math[kR(0x162)](this[kR(0x215)]*0x8))*0xa:0x0,z=0x24,C=0x2c-l;B['fillStyle']=kR(0x1de),B[kR(0x1c5)](),B[kR(0x17a)](z,C,0x14,0x16,0x0,0x0,Math['PI']*0x2),B[kR(0x1dd)](),B[kR(0x190)]='#F5E6C8',B[kR(0x1c5)](),B[kR(0x17a)](z,C+0x4,0xc,0xe,0x0,0x0,Math['PI']*0x2),B[kR(0x1dd)]();const o=Math[kR(0x162)](this[kR(0x215)]*0x4)*0x4;B[kR(0x190)]='#6B3710',B['beginPath'](),B['ellipse'](z-0x14,C+0x2+o,0x7,0xe,-0.3,0x0,Math['PI']*0x2),B[kR(0x1dd)](),B['beginPath'](),B[kR(0x17a)](z+0x14,C+0x2-o,0x7,0xe,0.3,0x0,Math['PI']*0x2),B[kR(0x1dd)](),B[kR(0x190)]=kR(0x1de),B[kR(0x1c5)](),B[kR(0x15e)](z-0xc,C-0x14),B['lineTo'](z-0x6,C-0x1e),B[kR(0x1f1)](z-0x2,C-0x12),B[kR(0x1dd)](),B['beginPath'](),B['moveTo'](z+0xc,C-0x14),B[kR(0x1f1)](z+0x6,C-0x1e),B[kR(0x1f1)](z+0x2,C-0x12),B[kR(0x1dd)]();const a=!this[kR(0x194)];B['fillStyle']=kR(0x213),[-0x9,0x9][kR(0x170)](W=>{const kP=kR;B['beginPath'](),B['ellipse'](z+W,C-0x8,0x8,a?0x8:1.5,0x0,0x0,Math['PI']*0x2),B[kP(0x1dd)]();}),a&&(B[kR(0x190)]='#2C1810',[-0x9,0x9]['forEach'](W=>{const km=kR;B[km(0x1c5)](),B[km(0x1f9)](z+W,C-0x8,3.5,0x0,Math['PI']*0x2),B[km(0x1dd)]();})),B[kR(0x190)]=kR(0x18d),B[kR(0x1c5)](),B[kR(0x15e)](z-0x4,C-0x2),B[kR(0x1f1)](z+0x4,C-0x2),B[kR(0x1f1)](z,C+0x5),B[kR(0x1dd)]();}['_animar'](){const kH=j;if(!this['activo'])return;const B=0x1/0x3c;this['tiempo']+=B,this[kH(0x215)]>=this['proximoParpadeo']&&!this[kH(0x194)]&&(this[kH(0x194)]=!![],setTimeout(()=>{this['parpadeando']=![];},0x78),this[kH(0x1fa)]=this['tiempo']+0x2+Math['random']()*0x3),this[kH(0x1a1)](),requestAnimationFrame(()=>this[kH(0x1a0)]());}};function k(){const kj=['ChvUDg9Z','zM9YrwfJAa','zgLZywjSzwq','zgLHBg9NB3m','Aw5Uzxjive1m','yM9KEq','tw9KBYbSAwjYztOGzwWGDgfIBmoZBIbTAwrLia','otaZnZi0ofzgs1jrzq','zMfZzq','iZuWn0m3na','oerYAfvKyW','zwXSAxbZzq','B25dAgfUz2u','zxHWCMvZAw9U','zgvZywzPBW','zxHWBg9Yyxi','rvndquXb','ndeZuMn4s2PT','nZi1mZC0nuLJzNzpyq','mZC3mZm0A3DVtKXM','twfZysbKzwWGCgvZBW','WQfdB21VignHBgn1BgfYW61HihvUigLUz2vUAwvYBYbKzsbWDwvUDgvZiq','qxbVEw8GzgvYzwnOBYbZB3bVCNrH','rxHWBg9YyxiGBgLICMu','B2zMC2v0v2LKDgG','pc9WpGOGicaGicaGidXOnd5eW7nUzguGzgvQysbKzsbHCgXPy2fYigvZDgeGyw5HBg9NW61Hpc9Ond4kicaGicaGica8Cd4','y29YCMLLBMrV','CMfUzg9T','i2uWnZiYzG','y2XLyxjszwn0','i0u4qtaYma','mtK0odu2B251uvvl','ywjZ','zMLSBfn0EwXL','y2vSzwjYyxi','C2HPzNq','yM90B24','CgfYCgfKzwfUzg8','z2v0q29UDgv4Da','CMvZDwX0ywrVigv4AxrV','BwfNBML0Dwq','ywn0DwfSAxPHCG','y3jLyxrLrwXLBwvUDa','lMjVDg9U','Bw9KywWTB3zLCMXHEsbVy3vSDg8','y2XHC3noyw1L','yxbWzw5Kq2HPBgq','Dg9gAxHLza','pc9WpGOGicaGicaGidXOnd5nAxldOsbLC3rVig1Pzw50CMfZigP1z8oHCZWVAdq+cIaGicaGicaGpha+','x2fUAw1HCG','x2rPyNvQyxi','Dw5PzgfK','w2rHDgeTy2vYCMfYxq','zwXLBwvUDg8','vxrPBgLKywrLCW','Aw50zw50B3ngywXSAwrVCW','mJyWB2XAvwDi','jsbKzwWGCgvZBYb0B3rHBc4','zgvJAxi','yxbVEw9jENe','lMnOAxaTBML2zwW','u2vSzwn0B3joAxzLBa','CMvZDwX0ywrVigzHBgXV','iZvbm0uYnG','Aw5WDxq','y2vYy2fUBW','C3rYB2TLu3r5Bgu','y2fUDMfZ','rgvZywBdRw8Gz3vPywrV','w2rHDgeTy29Tzw56yxjD','Bwv0yvrLEhrV','odq2mJqXmNztCgfrvG','uhjLzgLJy2NdS24','BgvYCa','yw5PBwfJAw9UlwzPBMfSlwfJDgL2yq','pc9WpGOGicaGicaGidXOnd5fCNjVCMvZignVBxvUzxmGCxvLigvZDguGANvLz28GzxzPDge8l2G0pGOGicaGicaGidXWpG','zxHWBg9YywnPB25dB3vUDa','pc9OmZ4kicaGicaGica8Cd48C3rYB25NpG','x2zYyw1L','yw5PBwfJAw9UlwzPBMfSig9JDwX0BW','tw92W6LZigvSihbLC28GysbSBYbSyxjNBYbKzwWGDgfIBmoZBIb5ig1PCSoHCYbJW7nTBYbZzsbYzxbHCNrLigXHignHCMDHlG','rwWGyxbVEw8GzgvYzwnOBYbLC3tdOsbJyxjNyw5KBYbKzsbTW6fZlIbby2vYy8oHigvSihbLC28GywWGyxbVEw8GAxPXDwLLCMrVlG','pc9ZCgfUpJXZDhjVBMCGzgf0ys12ywXVCJ48l3n0CM9UzZ4','CgfUzwWTBwv0CMLJyxm','C3rLCa','zMvSAxO','yMvNAw5qyxrO','zhrnyxHPBw8','ywrK','vw4GCgvZBYbKzsa','iZrdquy1ma','DhjPC3rL','mti2mta1ofH5Axjcuq','z2fTzvn0yxj0','ywrKrxzLBNrmAxn0zw5LCG','BMv1DhjHBa','CgvYC29UywPLlwD1Awe','r1jbvKvequrFtfvoqq','revou0LequrFquLsrq','ChjLzgLJy2LVBKP1z2fKB3i','Cg9ZAwnPB25qzxnV','CxvLCNLtzwXLy3rVCKfSBa','AhLWB3q','tw9KywXfEhbSAwnHy2LVBG','AgvPz2H0','y2vSzwjYyw5KBW','zgLIDwPHCG','i2q2ndu0nq','y2XHBxa','zxnJzw5HlwLUDhjV','zMLSBa','iZHcnJKXna','BwLU','CxvLCNLtzwXLy3rVCG','B2n1BhrHCG','iZjMnMzLza','tw9KywXbExvKyq','Cg9ZAwnPB24','WQfkDxn0BYbLBcbYzxbHCNrVigj1C2nHzg8H','Bw9ZDhjHCG','ugfUzwXnzxrYAwnHCW','Bg9NCM9ezxnHzMLV','yNvYyNvQyq','zxn0ywrV','vw4GDgfIBmoZBIbHCg95ywrVigvUigrVCYbZB3bVCNrLCYWGy29UihvUihbLC28Gzw5JAw1HlIdcV0XVCYbKB3mGC29WB3j0zxmGy2fYz2fUihnPzw1WCMuGBg8GBwLZBw8SihnPBIbPBxbVCNrHCIbKW7nUzguGzxn0W6KGzwWGCgvZBZ8','y29SB3i','r1jbvKvequrFveLfuLjb','revou0LequrFquDvqq','zMLSBfjLy3q','B3zLCMXHEq','BgLUzvrV','DMLJDg9YEq','zMXVB3i','ywDYzwDHCLb1BNrV','DMfSDwu','BML2zwW','rMLZAwnH','CMvWCM9KDwnPCG','yxjJ','ChjVEgLTB1bHCNbHzgvV','WQfhCMfUigHHBgXHEMDVisbzysbWB2tdQxmGDMvYigXHigv4CgXPy2fJACoZBIbJAwvUDmoTzMLJys4','pc9ZDhjVBMC+pc9WpGOGicaGicaGidXOnd5mysbHBMfSB2FdRweGzguGzxn0zsbQDwvNBZWVAdq+cIaGicaGicaGpha+','ig0PlIdcV0pdS21VihnLihjLCgfYDguGBgeGy2fYz2eGzw50CMuGBg9ZigrVCYbHCg95B3m/','CxvPzxrV','x2fJDhvHBgL6yxjfDgLXDwv0yq','u2XPzgvY','qxbVEw8GAxPXDwLLCMrVihnVCg9YDge','Bg9NCM9qCMvKAwnJAw9U','WQfszxbHCNrVigv4ywn0BYe','pc9WpGOGicaGicaGidXIDxr0B24Gy2XHC3m9iMjVDg9UiIbKyxrHlwnLCNjHCJ5fBNrLBMrPzg88l2j1DhrVBJ4kicaGicaGpc9KAxy+','r3jHzMLJB0XPBMvH','DMfSB3i','zgvZDhj1Axi','DwX0Aw1VvgLLBxbV','ywn0AxzV','tM86ia','y2XPy2S','zgLZy292zxj5rgLJAg8','C3rYB2TL','iZHInwnMnG','i2uWytCXmG','cIaGicaGidXKAxyGy2XHC3m9iNbHBMvSig1VzgfSlwnVBNrLBMLKBYi+cIaGicaGicaGpgGZpSk/uxxdQsbLC3rHBw9ZihbVBMLLBMrVigeGChj1zwjHpZWVAdm+cIaGicaGicaGpha+','BwfZyvbLC28','rxf1AwXPyNjPBYbLC3tdOxrPy28GzguGDw4Gy3vLCNbVigfWB3LHzg8','i0zgrKzgrG','qxbVEw8GAxPXDwLLCMrVoIa','DgLLBxbV','pc9WpGOGicaGicaGidXOnd5dB250CM9Szxm8l2G0pGOGicaGicaGidXWpG','CMfPEG','tw90B3i','yNrUuMvPBMLJAwfY','r2fTzuXVB3a','yMLUza','rwWGyxbVEw8GzgvYzwnOBYaOzwWGBCoHCYbJzxjJyw5VksbZB3bVCNrHignHC2KGDg9KBYbLBcbWzxnV','ChjLzgLJy2LVBG','yxbVEw9ezxi','zxzHBhvHzg8','y2XHC3nmAxn0','zgLZy292zxj5','D2LKDgG','CMvTB3zL','Bwf4','y2XVBMu','yNv0Dg9U','iZmYntm2nq','BwfZyq','Bwv0CMLJys1MAwXH','cIaGicaGidXKAxyGy2XHC3m9iNbHBMvSig1VzgfSlwnVBNrLBMLKBYi+cIaGicaGicaGpgGZpG','muT1AefYBW','BgvUz3rO','zgL2','ugL4zwXbCNq','ieXHignHCMDHie5pihnLihjLCgfYDguGAwD1ywWG4OcuigvSigfWB3LVig3dOxmGy2vYy2fUBYbHBcbWzxnVihnVCg9YDgeGy2fZAsb0B2rVlG','rwWGDgfIBmoZBIbZB2jYzsbKB3mGC29WB3j0zxmGCMvWCMvZzw50ysbJDwfSCxvPzxiGzxn0CNvJDhvYysbHCg95ywrHigvUig3dOxmGzguGDw4GChvUDg86ihvUihb1zw50zsWGDw5HihzPz2eSihvUysb0ywjSysbKzsbZDxjMigfWB3LHzgeGzw4Gzg9ZignHyMfSBgv0zxmU','y2XVC2vqyxrO','mti2ntGXnePZD2zMsa','zxrPCxvLDgffBgvTzw50BW','ugLZDge6igvSigfWB3LVig3dOxmGy2vYy2fUBYbHBcbWzxnVihnPzw1WCMuGy2fYz2eGBCoHCY4','B2n1BhrV','y29Uy2f0','Bw92zvrV','CMvZDwX0ywrV','Dgv4DenVBNrLBNq','BxvSDgLWBgvgywLSDxjLCW','C2LU','BgLUzvDPzhrO','y3r4','vMvJDg9YmG','Bwv0CMLJyxm','zMLSyxm','pc9OmJ4kicaGicaGphaGy2XHC3m9iMvZy2vUys1PBNrYBY10zxH0BYi+','zxrPCxvLDge','BM93','z2v0rwXLBwvUDej5swq','y3jLyxjqyw5LBa','rNvLCNPHig5LDgeGpsaWiczUyNnWo1KMBMjZCdSGvg9YCxvLig5LDg8GpsaWiczUyNnWo8k3jM5IC3a7ifjFzgvYzwnOysa9ifdcT3GVta','lMfJy2LVBMvZ'];k=function(){return kj;};return k();};window['UI']=window['UI']||{},window['UI']['AnimacionFinal']=class AnimacionFinal{constructor(){const kM=j;this[kM(0x1f0)]=document['createElement'](kM(0x154)),this[kM(0x1f0)]['className']=kM(0x1be),this['overlay']['innerHTML']='<div\x20class=\x22animacion-final-icono\x22>★</div>',document[kM(0x174)]['appendChild'](this['overlay']);}[j(0x1f8)](){const kc=j;this[kc(0x1f0)][kc(0x147)]['remove']('oculto'),this[kc(0x1f0)][kc(0x147)]['remove'](kc(0x1b9)),void this['overlay'][kc(0x187)],this[kc(0x1f0)][kc(0x147)]['add'](kc(0x1b9)),setTimeout(()=>this['overlay']['classList'][kc(0x1c7)]('oculto'),0x4b0);}};;window['UI']=window['UI']||{},window['UI']['EscenaIntro']=class EscenaIntro{constructor({titulo:B,contextoHistorico:l,dibujarFondo:z,onComenzar:C}){const kg=j;this[kg(0x1f0)]=document['createElement']('div'),this[kg(0x1f0)][kg(0x19c)]=kg(0x1dc),this['canvas']=document[kg(0x199)](kg(0x1b2)),this['canvas']['width']=0x258,this[kg(0x1b2)]['height']=0xc8,this[kg(0x1b2)][kg(0x19c)]='escena-intro-fondo';const o=document['createElement'](kg(0x154));o['className']='escena-intro-tarjeta',o[kg(0x173)]='\x0a\x20\x20\x20\x20\x20\x20<h2>'[kg(0x15d)](B,kg(0x168))[kg(0x15d)](l,'</p>\x0a\x20\x20\x20\x20\x20\x20<button\x20class=\x22boton\x22\x20data-comenzar>Comenzar</button>\x0a\x20\x20\x20\x20'),this[kg(0x1f0)][kg(0x19d)](this['canvas']),this[kg(0x1f0)][kg(0x19d)](o),document[kg(0x174)]['appendChild'](this[kg(0x1f0)]);if(z)z(this[kg(0x1b2)][kg(0x195)]('2d'),this['canvas'][kg(0x149)],this['canvas'][kg(0x1d7)]);o[kg(0x1e0)](kg(0x1b4))[kg(0x1cd)](kg(0x20b),()=>{const ke=kg;this[ke(0x1f0)]['remove']();if(C)C();});}};;(function(){const kF=j,B=window['Fisica']['GRAVEDAD_TIERRA'],l=0x4,z=0x64,C=0x32,o=0x96,a=0xc8,W={'explorar':{},'desafio':{'fraccionObjetivoDerecha':0.75,'tolerancia':0.05},'prediccion':{'masa':0x14,'posicion':3.8}},h={'nivel':kF(0x17e),'masaPeso':0xf,'posicionPeso':0x2,'fase':kF(0x1fe),'prediccionJugador':null,'exploracionCount':0x0,'logroDesafio':![],'logroPrediccion':![],'intentosFallidos':0x0,'discoveryDicho':![],'expresion':kF(0x1ce)};let v=null,I=null;const O=document['getElementById']('canvasEscena'),u=O['getContext']('2d'),A=document['getElementById'](kF(0x1b5)),N=document['getElementById'](kF(0x15f)),X=document['getElementById']('controles'),U=document[kF(0x16b)]('btnProbar'),Z=document[kF(0x16b)](kF(0x219));let J=null,p=null;const L=new window['UI'][(kF(0x1e7))]({'contenedor':document[kF(0x16b)](kF(0x166)),'metricas':[{'clave':'apoyoIzq','etiqueta':kF(0x201),'unidad':'N'},{'clave':'apoyoDer','etiqueta':kF(0x185),'unidad':'N'}]});function Q(d,y){return d*B*y/l;}function Y(d,y){return d*B-Q(d,y);}function R(d){const kt=kF;X[kt(0x173)]='';if(d===kt(0x144)){const y=document['createElement'](kt(0x154));y['className']='eleccion-prediccion';const i=[{'clave':'cercano','texto':kt(0x143)},{'clave':'igual','texto':'Los\x20dos\x20apoyos\x20soportan\x20lo\x20mismo,\x20sin\x20importar\x20dónde\x20esté\x20el\x20peso'}];i['forEach'](({clave:f,texto:K})=>{const kr=kt,w=document['createElement']('button');w[kr(0x19c)]=kr(0x193),w[kr(0x160)]=K,w['addEventListener'](kr(0x20b),()=>{const kT=kr;h[kT(0x1d2)]=f,y['querySelectorAll'](kT(0x19a))['forEach'](q=>q['classList']['remove']('activo')),w['classList'][kT(0x1c7)](kT(0x209)),U[kT(0x171)]=![];}),y[kr(0x19d)](w);}),X['appendChild'](y),U[kt(0x171)]=!![];return;}U['disabled']=![],J=new window['UI'][(kt(0x200))]({'contenedor':X,'etiqueta':kt(0x183),'min':0x5,'max':0x1e,'paso':0x1,'valorInicial':h[kt(0x211)],'unidad':'kg','onChange':f=>{const kb=kt;h[kb(0x211)]=f,d===kb(0x17e)&&(h[kb(0x1bb)]++,g());}}),p=new window['UI']['Slider']({'contenedor':X,'etiqueta':'Posición\x20del\x20peso\x20(desde\x20el\x20apoyo\x20izquierdo)','min':0.2,'max':3.8,'paso':0.1,'valorInicial':h[kt(0x1d3)],'unidad':'m','onChange':f=>{const kG=kt;h['posicionPeso']=f,d===kG(0x17e)&&(h[kG(0x1bb)]++,g());}});}function P(){const kD=kF;if(h['nivel']==='explorar')A[kD(0x160)]=kD(0x175)['concat'](l,'\x20m\x20y\x20está\x20apoyado\x20en\x20dos\x20soportes,\x20uno\x20en\x20cada\x20extremo.\x20Movés\x20el\x20peso\x20y\x20su\x20posición.');else{if(h[kD(0x1f6)]==='desafio'){const d=W[kD(0x17d)];A[kD(0x160)]='Meta:\x20colocá\x20el\x20peso\x20donde\x20el\x20apoyo\x20derecho\x20soporte\x20el\x20'[kD(0x15d)]((d['fraccionObjetivoDerecha']*0x64)[kD(0x19e)](0x0),kD(0x1a8));}else{const y=W['prediccion'];A[kD(0x160)]=kD(0x1c8)['concat'](y['masa'],'\x20kg\x20está\x20casi\x20pegado\x20al\x20apoyo\x20derecho\x20(a\x20')['concat'](y['posicion'],'\x20m\x20de\x20')['concat'](l,kD(0x1fd));}}}function m(){const ks=kF;h['fase']='quieto',h[ks(0x1d2)]=null,h[ks(0x17c)]='neutral',N[ks(0x160)]='',N['className']=ks(0x15f);if(J)J[ks(0x1af)][ks(0x171)]=![];if(p)p[ks(0x1af)][ks(0x171)]=![];R(h['nivel']);}function H(d){const kd=kF;h[kd(0x1f6)]=d,m(),P();}function M(){const ky=kF,d=W[ky(0x17d)],y=h[ky(0x211)]*B,i=Q(h[ky(0x211)],h[ky(0x1d3)])/y,f=Math['abs'](i-d['fraccionObjetivoDerecha'])<=d['tolerancia'];if(f){N[ky(0x160)]=ky(0x203),N[ky(0x19c)]=ky(0x196),h[ky(0x1e8)]=!![],h['expresion']='feliz';v&&(v[ky(0x1a9)](ky(0x1f2)),v[ky(0x191)]());if(I)I['reproducir']();g();}else{N['textContent']=i>d['fraccionObjetivoDerecha']?ky(0x1c0):'El\x20apoyo\x20derecho\x20está\x20cargando\x20de\x20menos.\x20Acercá\x20el\x20peso\x20al\x20apoyo\x20derecho.',N[ky(0x19c)]=ky(0x1ad),h[ky(0x17c)]='triste',h['intentosFallidos']++;if(v&&h[ky(0x1a6)]>=0x2)v[ky(0x1a9)](ky(0x161));}}function c(){const ki=kF,d=W[ki(0x144)],y=d['masa']*B,i=Q(d['masa'],d[ki(0x1e4)]),f=y-i,K=h['prediccionJugador']===ki(0x1b0),w=ki(0x214)['concat'](f[ki(0x19e)](0x1),'\x20N.\x20Apoyo\x20derecho:\x20')[ki(0x15d)](i[ki(0x19e)](0x1),'\x20N.');if(K){N[ki(0x160)]='¡Correcto!\x20'[ki(0x15d)](w,'\x20El\x20apoyo\x20más\x20cercano\x20al\x20peso\x20carga\x20casi\x20todo.'),N[ki(0x19c)]='resultado\x20exito',h[ki(0x202)]=!![],h['expresion']='feliz';v&&(v['decir'](ki(0x1f2)),v[ki(0x191)]());if(I)I['reproducir']();}else N[ki(0x160)]=ki(0x20a)['concat'](w,ki(0x156)),N['className']=ki(0x1ad),h[ki(0x17c)]=ki(0x1ca);g();}function g(){const kf=kF,d=h[kf(0x1bb)]>=0x6||h[kf(0x1e8)]||h['logroPrediccion'];d&&(D[kf(0x147)]['remove'](kf(0x15c)),v&&!h[kf(0x20c)]&&(h[kf(0x20c)]=!![],v[kf(0x1a9)](kf(0x148))));}function e(d,y,i){const kK=kF;d['fillStyle']=kK(0x14e),d['fillRect'](0x0,0x0,y,a),d['fillStyle']=kK(0x178),d[kK(0x1ef)](0x0,a,y,i-a);}function F(d,y){const kw=kF;d['fillStyle']='#2B2520',d['beginPath'](),d[kw(0x15e)](y-0x12,a),d[kw(0x1f1)](y+0x12,a),d['lineTo'](y,o),d[kw(0x158)](),d['fill']();}function t(){const kq=kF;e(u,O[kq(0x149)],O['height']);const d=h[kq(0x1f6)]===kq(0x144)?W[kq(0x144)][kq(0x14f)]:h[kq(0x211)],y=h['nivel']===kq(0x144)?W[kq(0x144)][kq(0x1e4)]:h[kq(0x1d3)],i=C+l*z;F(u,C),F(u,i),u['fillStyle']=kq(0x1ae),u['fillRect'](C-0xa,o-0x6,i-C+0x14,0xc);const f=C+y*z,K=0x10+d*1.2,w=h[kq(0x17c)]===kq(0x1c4)?kq(0x1c9):h[kq(0x17c)]==='triste'?'#B52121':window['Utilidades']['TEMA_CATEGORIAS']['mecanica'];u[kq(0x190)]=w,u['fillRect'](f-K/0x2,o-0x6-K,K,K);const q=Y(d,y),x=Q(d,y);L['actualizar'](kq(0x1aa),q['toFixed'](0x1)),L['actualizar'](kq(0x145),x['toFixed'](0x1));}const r=new window[(kF(0x218))][(kF(0x141))]({'actualizar'(){},'dibujar':t});new window['UI']['SelectorNivel']({'contenedor':document[kF(0x16b)]('contenedorNivel'),'onCambio':H}),U['addEventListener']('click',()=>{const kx=kF;if(h[kx(0x177)]==='evaluado')return;if(h['nivel']==='prediccion'&&!h[kx(0x1d2)])return;h['fase']=kx(0x146),N['textContent']='',N[kx(0x19c)]='resultado';if(J)J[kx(0x1af)][kx(0x171)]=!![];if(p)p['input'][kx(0x171)]=!![];if(h['nivel']==='desafio')M();if(h['nivel']==='prediccion')c();}),Z[kF(0x1cd)](kF(0x20b),m);const T=new window['UI'][(kF(0x1e3))]({'pregunta':kF(0x1eb),'controles':'En\x20Explorar\x20y\x20Desafío,\x20movés\x20la\x20masa\x20y\x20la\x20posición\x20del\x20peso,\x20y\x20apretás\x20Probar.\x20En\x20Predicción,\x20elegís\x20tu\x20respuesta\x20primero.','pista':'Movés\x20el\x20peso\x20bien\x20cerca\x20de\x20un\x20extremo\x20y\x20mirá\x20qué\x20pasa\x20con\x20los\x20dos\x20números\x20del\x20panel.'});document[kF(0x16b)]('btnAyuda')[kF(0x1cd)]('click',()=>T[kF(0x1e6)]());const b=new window['UI']['ModalExplicacion']({'ley':kF(0x212),'formula':kF(0x16d),'analogia':kF(0x157),'limitesAnalogia':'Se\x20supone\x20que\x20el\x20tablón\x20es\x20rígido\x20y\x20no\x20se\x20flexiona\x20—\x20en\x20la\x20realidad\x20los\x20materiales\x20reales\x20se\x20deforman\x20levemente\x20bajo\x20carga,\x20lo\x20que\x20puede\x20cambiar\x20un\x20poco\x20el\x20reparto\x20exacto.','erroresComunes':'Un\x20cuerpo\x20en\x20equilibrio\x20estático\x20necesita\x20fuerza\x20neta\x20CERO\x20y\x20torque\x20neto\x20CERO\x20al\x20mismo\x20tiempo\x20—\x20no\x20alcanza\x20con\x20una\x20sola\x20condición.\x20Por\x20eso\x20la\x20carga\x20no\x20se\x20reparte\x20igual\x20entre\x20los\x20dos\x20apoyos:\x20el\x20más\x20cercano\x20al\x20peso\x20soporta\x20más,\x20en\x20proporción\x20directa\x20a\x20la\x20distancia.'}),D=document['createElement'](kF(0x14d));D['className']='boton\x20oculto',D[kF(0x160)]='Ver\x20la\x20explicación\x20científica',D[kF(0x1cd)](kF(0x20b),()=>b['mostrar']()),document['querySelector'](kF(0x16e))[kF(0x19d)](D);function s(){const kn=kF;v=new window['UI']['PersonajeGuia']({'contenedor':document['body'],'dialogos':{'gameStart':[kn(0x1bf)],'victory':[kn(0x1e5),kn(0x184)],'multipleFailures':[kn(0x15b),'¿Probaste\x20mover\x20el\x20peso\x20bien\x20cerca\x20de\x20un\x20extremo?'],'discovery':[kn(0x1fb)]}}),I=new window['UI']['AnimacionFinal'](),H('explorar'),r['iniciar']();}new window['UI']['EscenaIntro']({'titulo':'El\x20Tablón\x20en\x20Equilibrio','contextoHistorico':'En\x201687,\x20el\x20matemático\x20francés\x20Pierre\x20Varignon\x20formalizó\x20las\x20condiciones\x20completas\x20del\x20equilibrio\x20estático:\x20un\x20cuerpo\x20está\x20en\x20reposo\x20solo\x20si\x20la\x20fuerza\x20neta\x20Y\x20el\x20torque\x20neto\x20son\x20exactamente\x20cero\x20al\x20mismo\x20tiempo\x20—\x20no\x20alcanza\x20con\x20una\x20sola\x20de\x20las\x20dos\x20condiciones.\x20Esa\x20idea\x20es\x20la\x20base\x20de\x20cómo\x20los\x20ingenieros\x20calculan\x20cuánto\x20peso\x20soporta\x20cada\x20apoyo\x20de\x20un\x20puente\x20o\x20una\x20viga.','dibujarFondo':e,'onComenzar':s});}());</script>
+<div style="position:fixed;right:6px;bottom:3px;z-index:99999;pointer-events:none;font:11px/1.2 system-ui,sans-serif;color:#fff;opacity:.75;text-shadow:0 0 3px #000,0 0 2px #000">© 2026 Profe Ramiro</div>
+</body>
+</html>

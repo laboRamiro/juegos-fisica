@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- © 2026 Profe Ramiro (proferamiro.com.ar). Todos los derechos reservados. Prohibido copiar, modificar o volver a publicar sin permiso. -->
+<meta name="author" content="Profe Ramiro">
+<meta name="copyright" content="© 2026 Profe Ramiro">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Juegos de Física — Profe Ramiro</title>
+<meta name="description" content="Catálogo de juegos de física para la secundaria, ordenados por unidad y tema.">
+<style>
+:root { --teal-oscuro:#0d4d47; --teal:#2f9c93; --teal-claro:#3aa89e; --coral:#e2604a; --azul:#4a90c4;
+  --mostaza:#e0a83e; --texto:#3a3a3a; --suave:#6b7a78; --fondo:#f2f7f6; --tarjeta:#ffffff; --linea:#d5e4e1; }
+* { box-sizing: border-box; }
+body { margin:0; font-family:'Segoe UI', Arial, sans-serif; color:var(--texto); background:var(--fondo); line-height:1.45; }
+header { background:linear-gradient(135deg, var(--teal-oscuro), var(--teal) 60%, var(--teal-claro)); color:#fff;
+  padding:28px max(16px, env(safe-area-inset-left)) 24px; }
+header .contenido, main { max-width:1080px; margin:0 auto; }
+header h1 { margin:0 0 6px; font-size:clamp(26px, 5vw, 38px); letter-spacing:-.01em; }
+header p { margin:0; opacity:.92; max-width:60ch; }
+.resumen { display:flex; flex-wrap:wrap; gap:8px 18px; margin-top:14px; font-size:14px; }
+.resumen b { font-size:18px; }
+nav { display:flex; flex-wrap:wrap; gap:6px; margin-top:16px; }
+nav a { color:#fff; text-decoration:none; font-size:13px; padding:4px 10px; border:1px solid rgba(255,255,255,.45); border-radius:999px; }
+nav a:hover { background:rgba(255,255,255,.15); }
+main { padding:8px max(16px, env(safe-area-inset-left)) 48px; }
+.unidad { margin-top:28px; }
+.unidad h2 { font-size:20px; color:var(--teal-oscuro); margin:0 0 10px; display:flex; align-items:baseline; gap:10px; border-bottom:2px solid var(--teal); padding-bottom:6px; }
+.unidad h2 span { font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--coral); }
+.tema { display:grid; grid-template-columns:minmax(0, 240px) minmax(0, 1fr); gap:12px; padding:10px 0; border-bottom:1px solid var(--linea); align-items:start; }
+.tema h3 { margin:0; font-size:15px; font-weight:600; display:flex; gap:8px; align-items:baseline; }
+.num { display:inline-block; min-width:26px; font-variant-numeric:tabular-nums; color:var(--teal); font-weight:700; }
+.juegos { display:flex; flex-wrap:wrap; gap:8px; }
+.juego { display:flex; flex-direction:column; gap:4px; text-decoration:none; color:var(--teal-oscuro); background:var(--tarjeta);
+  border:1px solid var(--linea); border-radius:10px; padding:10px 14px; min-height:44px; justify-content:center; font-weight:600; }
+.juego:hover, .juego:focus-visible { border-color:var(--teal); box-shadow:0 2px 10px rgba(13,77,71,.12); outline:none; }
+.juego.revision { border-style:dashed; }
+.grupo { display:flex; flex-wrap:wrap; gap:4px; }
+.version { font-weight:400; font-size:13px; background:transparent; color:var(--texto); }
+.chip { font-size:11px; font-weight:600; color:#8a5a00; background:#fbefd6; border-radius:999px; padding:1px 8px; align-self:flex-start; }
+.nota { font-size:11px; font-weight:400; color:var(--suave); }
+.vacio h3 { color:var(--suave); font-weight:400; }
+.pendiente { font-size:13px; color:var(--suave); font-style:italic; padding:10px 0; }
+footer { text-align:center; color:var(--suave); font-size:13px; padding:0 16px 32px; }
+@media (max-width:640px) { .tema { grid-template-columns:minmax(0,1fr); gap:6px; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="contenido">
+    <h1>Juegos de Física</h1>
+    <p>Se descubre la ley jugando. Juegos cortos para la secundaria, ordenados por unidad y tema del programa.</p>
+    <div class="resumen"><span><b>42</b> juegos</span><span><b>43</b> versiones con otros diseños</span><span><b>23</b> de 34 temas con juego</span></div>
+    <nav><a href="#unidad-1">Cinemática</a><a href="#unidad-2">Dinámica</a><a href="#unidad-3">Trabajo, energía e impulso</a><a href="#unidad-4">Gravitación</a><a href="#unidad-5">Fluidos</a><a href="#unidad-6">Calor y termodinámica</a><a href="#unidad-7">Ondas y sonido</a><a href="#unidad-8">Óptica</a><a href="#unidad-9">Electricidad y magnetismo</a><a href="#unidad-10">Experimentos</a></nav>
+  </div>
+</header>
+<main>
+    <section class="unidad" id="unidad-1">
+      <h2><span>Unidad 1</span>Cinemática</h2>
+      <div class="tema">
+        <h3><span class="num">1</span>MRU</h3>
+        <div class="juegos">
+        <div class="grupo">
+        <a class="juego" href="mru.html">
+          <span class="titulo">Carrera contra el reloj</span>
+          
+        </a>
+        <a class="juego version" href="clasicos/mru.html" aria-label="Carrera contra el reloj: Diseño original">Diseño original</a>
+        </div>
+        <div class="grupo">
+        <a class="juego" href="cruce-del-rio.html">
+          <span class="titulo">Cruce del río</span>
+          
+        </a>
+        <a class="juego version" href="clasicos/cruce-del-rio.html" aria-label="Cruce del río: Diseño original">Diseño original</a>
+        </div>
+        </div>
+      </div>
+      <div class="tema">
+        <h3><span class="num">2</span>MRUV / aceleración</h3>
+        <div class="juegos">
+        <div class="grupo">
+        <a class="juego" href="carrera-mru-mrua.html">
+          <span class="titulo">Carrera: ¿quién gana?</span>
+          
+        </a>
+        <a class="juego version" href="clasicos/carrera-mru-mrua.html" aria-label="Carrera: ¿quién gana?: Diseño original">Diseño original</a>
+        </div>
+        <div class="grupo">
+        <a class="juego" href="mruv.html">
+          <span class="titulo">Frenada de emergencia</span>
+          
+        </a>
+        <a class="juego version" href="clasicos/mruv.html" aria-label="Frenada de emergencia: Diseño original">Diseño original</a>
+        </div>
+        <div class="grupo">
+        <a class="juego" href="mruv-aceleracion.html">
+          <span class="titulo">Incorporación a la autopista</span>
+          
+        </a>
+        <a class="juego version" href="clasicos/mruv-aceleracion.html" aria-label="Incorporación a la autopista: Diseño original">Diseño original</a>
+        </div>
+        </div>
+      </div>
+      <div class="tema vacio">
+        <h3><span class="num">3</span>Caída libre y tiro vertical</h3>
+        <div class="juegos">
+        <span class="pendiente">Todavía sin juego</span>
+        </div>
+      </div>
+      <div class="tema">
+        <h3><span class="num">4</span>Tiro oblicuo</h3>
+        <div class="juegos">
+        <div class="grupo">
+        <a class="juego" href="encuentro.html">
+          <span class="titulo">El encuentro</span>
+          
+        </a>
+        </div>
+        <div class="grupo">
+        <a class="juego" href="tiro-torre.html">
+          <span class="titulo">Tiro desde la torre</span>
+          
+        </a>
+        </div>
+        <div class="grupo">
+        <a class="juego" href="al-aro-2/index.html">
+          <span class="titulo">¡Al aro!</span>
+          
+        </a>
+        <a class="juego version" href="clasicos/al-aro.html" aria-label="¡Al aro!: Diseño original">Diseño original</a>
+        </div>
+        </div>
+      </div>
+      <div class="tema">
+        <h3><span class="num">5</span>Movimiento circular uniforme</h3>
+        <div class="juegos">
+        <div class="grupo">
+        <a class="juego" href="transmision-cadena.html">
+          <span class="titulo">Plato y piñón</span>
+          
+        </a>
+        </div>
+        <div class="grupo">
+        <a class="juego" href="movimiento-circular.html">
+          <span class="titulo">Curva peligrosa</span>
+          
+        </a>
+        <a class="juego version" href="clasicos/movimiento-circular.html" aria-label="Curva peligrosa: Diseño original">Diseño original</a>
+        </div>
+        </div>
+      </div>
+    </section>
+    <section class="unidad" id="unidad-2">
+      <h2><span>Unidad 2</span>Dinámica</h2>
+      <div class="tema">
+        <h3><span class="num">6</span>Leyes de Newton (1ª y 2ª)</h3>
+        <div class="juegos">
+        <div class="grupo">
+        <a class="juego" href="newton.html">
+          <span class="titulo">Depósito de cargas</span>
+          
+        </a>
+        <a class="juego version" href="clasicos/newton.html" aria-label="Depósito de cargas: Diseño original">Diseño original</a>
+        </div>
+        </div>
+      </div>
+      <div class="tema vacio">
+        <h3><span class="num">7</span>Acción y reacción (3ª ley)</h3>
+        <div class="juegos">
+        <span class="pendiente">Todavía sin juego</span>
+        </div>
+      </div>
+      <div class="tema">
+        <h3><span class="num">8</span>Fuerza de rozamiento</h3>
+        <div class="juegos">
+        <div class="grupo">
+        <a class="juego revision" href="rozamiento.html">
+          <span class="titulo">El empujón exacto</span>
+          <span class="chip">En revisión</span>
+        </a>
+        <a class="juego version" href="clasicos/rozamiento.html" aria-label="El empujón exacto: Diseño original">Diseño original</a>
+        </div>
+        </div>
+      </div>
+      <div class="tema">
+        <h3><span class="num">9</span>Plano inclinado</h3>
+        <div class="juegos">
+        <div class="grupo">
+        <a class="juego" href="plano-inclinado-pixelart.html">
+          <span class="titulo">La rampa de Galileo</span>
+          
+        </a>
+        <a class="juego version" href="clasicos/plano-inclinado-pixelart.html" aria-label="La rampa de Galileo: Diseño original">Diseño original</a>
+        </div>
+        </div>
+      </div>
+      <div class="tema">
+        <h3><span class="num">10</span>Fuerza elástica (ley de Hooke)</h3>
+        <div class="juegos">
+        <div class="grupo">
+        <a class="juego revision" href="ley-hooke.html">
+          <span class="titulo">La balanza de Hooke</span>
+          <span class="chip">En revisión</span>
+        </a>
+        <a class="juego version" href="clasicos/ley-hooke.html" aria-label="La balanza de Hooke: Diseño original">Diseño original</a>
+        </div>
+        <div class="grupo">
+        <a class="juego revision" href="masa-resorte.html">
+          <span class="titulo">El resorte de Hooke</span>
+          <span class="chip">En revisión</span>
+        </a>
+        <a class="juego version" href="clasicos/masa-resorte.html" aria-label="El resorte de Hooke: Diseño original">Diseño original</a>
+        </div>
+        </div>
+      </div>
+      <div class="tema">
+        <h3><span class="num">·</span>Equilibrio y momento de fuerza</h3>
+        <div class="juegos">
+        <div class="grupo">
+        <a class="juego" href="torque.html">
+          <span class="titulo">La tabla sobre el agua</span>
+          
+        </a>
+        <a class="juego version" href="clasicos/torque.html" aria-label="La tabla sobre el agua: Diseño original">Diseño original</a>
+        <a class="juego version" href="torque-momentos-de-fuerza/" aria-label="La tabla sobre el agua: Otra versión">Otra versión</a>
+        </div>
+        <div class="grupo">
+        <a class="juego" href="escalera-prediccion.html">
+          <span class="titulo">La escalera del copista</span>
+          
+        </a>
+        <a class="juego version" href="clasicos/escalera-prediccion.html" aria-label="La escalera del copista: Diseño original">Diseño original</a>
+        <a class="juego version" href="escalera-equilibrio-estatico/" aria-label="La escalera del copista: Otra versión">Otra versión</a>
+        </div>
+        <div class="grupo">
+        <a class="juego revision" href="equilibrio.html">
+          <span class="titulo">El tablón en equilibrio</span>
+          <span class="chip">En revisión</span>
+        </a>
+        <a class="juego version" href="clasicos/equilibrio.html" aria-label="El tablón en equilibrio: Diseño original">Diseño original</a>
+        </div>
+        <div class="grupo">
+        <a class="juego revision" href="centro-masa.html">
+          <span class="titulo">El punto de balance</span>
+          <span class="chip">En revisión</span>
+        </a>
+        <a class="juego version" href="clasicos/centro-masa.html" aria-label="El punto de balance: Diseño original">Diseño original</a>
+        </div>
+        </div>
+      </div>
+    </section>
+    <section class="unidad" id="unidad-3">
+      <h2><span>Unidad 3</span>Trabajo, energía e impulso</h2>
+      <div class="tema vacio">
+        <h3><span class="num">11</span>Trabajo mecánico</h3>
+        <div class="juegos">
+        <span class="pendiente">Todavía sin juego</span>
+        </div>
+      </div>
+      <div class="tema">
+        <h3><span class="num">12</span>Energía y su conservación</h3>
+        <div class="juegos">
+        <div class="grupo">
+        <a class="juego revision" href="energia.html">
+          <span class="titulo">La prueba de Émilie</span>
+          <span class="chip">En revisión</span>
+        </a>
+        <a class="juego version" href="clasicos/energia.html" aria-label="La prueba de Émilie: Diseño original">Diseño original</a>
+        </div>
+        <div class="grupo">
+        <a class="juego revision" href="conservacion-energia.html">
+          <span class="titulo">La rampa de Joule</span>
+          <span class="chip">En revisión</span>
+        </a>
+        <a class="juego version" href="clasicos/conservacion-energia.html" aria-label="La rampa de Joule: Diseño original">Diseño original</a>
+        </div>
+        <div class="grupo">
+        <a class="juego revision" href="pendulo.html">
+          <span class="titulo">El péndulo de Galileo</span>
+          <span class="chip">En revisión</span>
+        </a>
+        <a class="juego version" href="clasicos/pendulo.html" aria-label="El péndulo de Galileo: Diseño original">Diseño original</a>
+        </div>
+        </div>
+      </div>
+      <div class="tema vacio">
+        <h3><span class="num">13</span>Potencia</h3>
+        <div class="juegos">
+        <span class="pendiente">Todavía sin juego</span>
+        </div>
+      </div>
+      <div class="tema">
+        <h3><span class="num">14</span>Impulso y cantidad de movimiento</h3>
+        <div class="juegos">
+        <div class="grupo">
+        <a class="juego revision" href="impulso.html">
+          <span class="titulo">Atajá el huevo</span>
+          <span class="chip">En revisión</span>
+        </a>
+        <a class="juego version" href="clasicos/impulso.html" aria-label="Atajá el huevo: Diseño original">Diseño original</a>
+        </div>
+        <div class="grupo">
+        <a class="juego revision" href="cantidad-movimiento.html">
+          <span class="titulo">Autos chocadores</span>
+          <span class="chip">En revisión</span>
+        </a>
+        <a class="juego version" href="clasicos/cantidad-movimiento.html" aria-label="Autos chocadores: Diseño original">Diseño original</a>
+        </div>
+        <div class="grupo">
+        <a class="juego revision" href="colisiones.html">
+          <span class="titulo">Billar real</span>
+          <span class="chip">En revisión</span>
+        </a>
+        <a class="juego version" href="clasicos/colisiones.html" aria-label="Billar real: Diseño original">Diseño original</a>
+        </div>
+        </div>
+      </div>
+    </section>
+    <section class="unidad" id="unidad-4">
+      <h2><span>Unidad 4</span>Gravitación</h2>
+      <div class="tema">
+        <h3><span class="num">15</span>Gravitación universal y órbitas</h3>
+        <div class="juegos">
+        <div class="grupo">
+        <a class="juego" href="orbital_flight.html">
+          <span class="titulo">Vuelo orbital</span>
+          
+        </a>
+        <a class="juego version" href="clasicos/orbital_flight.html" aria-label="Vuelo orbital: Diseño original">Diseño original</a>
+        </div>
+        </div>
+      </div>
+      <div class="tema vacio">
+        <h3><span class="num">16</span>Peso y masa en otros planetas</h3>
+        <div class="juegos">
+        <span class="pendiente">Todavía sin juego</span>
+        </div>
+      </div>
+    </section>
+    <section class="unidad" id="unidad-5">
+      <h2><span>Unidad 5</span>Fluidos</h2>
+      <div class="tema">
+        <h3><span class="num">17</span>Presión hidrostática</h3>
+        <div class="juegos">
+        <div class="grupo">
+        <a class="juego" href="presion.html">
+          <span class="titulo">Juego de playa</span>
+          
+        </a>
+        <a class="juego version" href="clasicos/presion.html" aria-label="Juego de playa: Diseño original">Diseño original</a>
+        </div>
+        </div>
+      </div>
+      <div class="tema">
+        <h3><span class="num">18</span>Principio de Pascal</h3>
+        <div class="juegos">
+        <div class="grupo">
+        <a class="juego" href="principio-pascal.html">
+          <span class="titulo">Prensa hidráulica</span>
+          
+        </a>
+        <a class="juego version" href="clasicos/principio-pascal.html" aria-label="Prensa hidráulica: Diseño original">Diseño original</a>
+        </div>
+        </div>
+      </div>
+      <div class="tema">
+        <h3><span class="num">19</span>Principio de Arquímedes</h3>
+        <div class="juegos">
+        <div class="grupo">
+        <a class="juego" href="arquimedes.html">
+          <span class="titulo">Barca en el río</span>
+          
+        </a>
+        <a class="juego version" href="clasicos/arquimedes.html" aria-label="Barca en el río: Diseño original">Diseño original</a>
+        <a class="juego version" href="arquimedes-barca/" aria-label="Barca en el río: Otra versión">Otra versión</a>
+        </div>
+        </div>
+      </div>
+      <div class="tema">
+        <h3><span class="num">20</span>Hidrodinámica</h3>
+        <div class="juegos">
+        <div class="grupo">
+        <a class="juego" href="hidrodinamica.html">
+          <span class="titulo">La rueda del molino</span>
+          
+        </a>
+        <a class="juego version" href="clasicos/hidrodinamica.html" aria-label="La rueda del molino: Diseño original">Diseño original</a>
+        </div>
+        </div>
+      </div>
+    </section>
+    <section class="unidad" id="unidad-6">
+      <h2><span>Unidad 6</span>Calor y termodinámica</h2>
+      <div class="tema">
+        <h3><span class="num">21</span>Temperatura y equilibrio térmico</h3>
+        <div class="juegos">
+        <div class="grupo">
+        <a class="juego" href="calor.html">
+          <span class="titulo">Calor y equilibrio</span>
+          
+        </a>
+        <a class="juego version" href="clasicos/calor.html" aria-label="Calor y equilibrio: Diseño original">Diseño original</a>
+        </div>
+        <div class="grupo">
+        <a class="juego" href="calor-motor-termico.html">
+          <span class="titulo">Hielo en la jarra</span>
+          
+        </a>
+        <a class="juego version" href="clasicos/calor-motor-termico.html" aria-label="Hielo en la jarra: Diseño original">Diseño original</a>
+        </div>
+        </div>
+      </div>
+      <div class="tema vacio">
+        <h3><span class="num">22</span>Dilatación térmica</h3>
+        <div class="juegos">
+        <span class="pendiente">Todavía sin juego</span>
+        </div>
+      </div>
+      <div class="tema vacio">
+        <h3><span class="num">23</span>Calorimetría y cambios de estado</h3>
+        <div class="juegos">
+        <span class="pendiente">Todavía sin juego</span>
+        </div>
+      </div>
+      <div class="tema vacio">
+        <h3><span class="num">24</span>Propagación del calor</h3>
+        <div class="juegos">
+        <span class="pendiente">Todavía sin juego</span>
+        </div>
+      </div>
+      <div class="tema">
+        <h3><span class="num">25</span>Gases ideales</h3>
+        <div class="juegos">
+        <div class="grupo">
+        <a class="juego" href="gases-ideales.html">
+          <span class="titulo">El laboratorio de presión</span>
+          
+        </a>
+        <a class="juego version" href="clasicos/gases-ideales.html" aria-label="El laboratorio de presión: Diseño original">Diseño original</a>
+        </div>
+        </div>
+      </div>
+      <div class="tema vacio">
+        <h3><span class="num">26</span>Máquinas térmicas</h3>
+        <div class="juegos">
+        <span class="pendiente">Todavía sin juego</span>
+        </div>
+      </div>
+    </section>
+    <section class="unidad" id="unidad-7">
+      <h2><span>Unidad 7</span>Ondas y sonido</h2>
+      <div class="tema">
+        <h3><span class="num">27</span>Ondas y oscilaciones</h3>
+        <div class="juegos">
+        <div class="grupo">
+        <a class="juego" href="danza_pendulos.html">
+          <span class="titulo">La danza de los péndulos</span>
+          
+        </a>
+        <a class="juego version" href="clasicos/danza_pendulos.html" aria-label="La danza de los péndulos: Diseño original">Diseño original</a>
+        </div>
+        <div class="grupo">
+        <a class="juego" href="chladni-cosmos.html">
+          <span class="titulo">Figuras de Chladni</span>
+          
+        </a>
+        <a class="juego version" href="clasicos/chladni-cosmos.html" aria-label="Figuras de Chladni: Diseño original">Diseño original</a>
+        </div>
+        </div>
+      </div>
+      <div class="tema">
+        <h3><span class="num">28</span>Sonido y resonancia</h3>
+        <div class="juegos">
+        <div class="grupo">
+        <a class="juego" href="sonido-resonancia.html">
+          <span class="titulo">El tubo de Kundt</span>
+          
+        </a>
+        <a class="juego version" href="clasicos/sonido-resonancia.html" aria-label="El tubo de Kundt: Diseño original">Diseño original</a>
+        </div>
+        </div>
+      </div>
+      <div class="tema vacio">
+        <h3><span class="num">29</span>Efecto Doppler</h3>
+        <div class="juegos">
+        <span class="pendiente">Todavía sin juego</span>
+        </div>
+      </div>
+    </section>
+    <section class="unidad" id="unidad-8">
+      <h2><span>Unidad 8</span>Óptica</h2>
+      <div class="tema">
+        <h3><span class="num">30</span>Luz, reflexión y espejos</h3>
+        <div class="juegos">
+        <div class="grupo">
+        <a class="juego" href="camara-oscura-alhazen.html">
+          <span class="titulo">Alhazen y la cámara oscura</span>
+          
+        </a>
+        <a class="juego version" href="clasicos/camara-oscura-alhazen.html" aria-label="Alhazen y la cámara oscura: Diseño original">Diseño original</a>
+        </div>
+        <div class="grupo">
+        <a class="juego" href="espejo-plano.html">
+          <span class="titulo">El espejo de Nico</span>
+          
+        </a>
+        <a class="juego version" href="clasicos/espejo-plano.html" aria-label="El espejo de Nico: Diseño original">Diseño original</a>
+        </div>
+        </div>
+      </div>
+      <div class="tema">
+        <h3><span class="num">31</span>Refracción</h3>
+        <div class="juegos">
+        <div class="grupo">
+        <a class="juego" href="guardavidas.html">
+          <span class="titulo">Guardavidas: rescate óptimo</span>
+          
+        </a>
+        <a class="juego version" href="clasicos/guardavidas.html" aria-label="Guardavidas: rescate óptimo: Diseño original">Diseño original</a>
+        <a class="juego version" href="guardavidas-rescate-optimo/" aria-label="Guardavidas: rescate óptimo: Otra versión">Otra versión</a>
+        </div>
+        </div>
+      </div>
+    </section>
+    <section class="unidad" id="unidad-9">
+      <h2><span>Unidad 9</span>Electricidad y magnetismo</h2>
+      <div class="tema">
+        <h3><span class="num">32</span>Circuitos (ley de Ohm)</h3>
+        <div class="juegos">
+        <div class="grupo">
+        <a class="juego" href="circuitos.html">
+          <span class="titulo">Circuito vivo</span>
+          
+        </a>
+        <a class="juego version" href="clasicos/circuitos.html" aria-label="Circuito vivo: Diseño original">Diseño original</a>
+        </div>
+        </div>
+      </div>
+      <div class="tema">
+        <h3><span class="num">33</span>Electrostática y campo eléctrico</h3>
+        <div class="juegos">
+        <div class="grupo">
+        <a class="juego" href="campo-electrico/index.html">
+          <span class="titulo">Campo eléctrico</span>
+          <span class="nota">versión Godot</span>
+        </a>
+        <a class="juego version" href="clasicos/campo-electrico/index.html" aria-label="Campo eléctrico: Diseño original">Diseño original</a>
+        </div>
+        </div>
+      </div>
+      <div class="tema vacio">
+        <h3><span class="num">34</span>Magnetismo</h3>
+        <div class="juegos">
+        <span class="pendiente">Todavía sin juego</span>
+        </div>
+      </div>
+    </section>
+    <section class="unidad" id="unidad-10">
+      <h2><span>Unidad 10</span>Experimentos</h2>
+      <div class="tema">
+        <h3><span class="num">·</span>Exploraciones libres</h3>
+        <div class="juegos">
+        <div class="grupo">
+        <a class="juego" href="toroide.html">
+          <span class="titulo">Toroide: el aro del orfebre</span>
+          
+        </a>
+        <a class="juego version" href="clasicos/toroide.html" aria-label="Toroide: el aro del orfebre: Diseño original">Diseño original</a>
+        </div>
+        </div>
+      </div>
+    </section>
+</main>
+<footer>© 2026 Profe Ramiro · Todos los derechos reservados · <a href="https://proferamiro.com.ar">proferamiro.com.ar</a></footer>
+</body>
+</html>

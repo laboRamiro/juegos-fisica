@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<!-- © 2026 Profe Ramiro (proferamiro.com.ar). Todos los derechos reservados. Prohibido copiar, modificar o volver a publicar sin permiso. -->
+<meta name="author" content="Profe Ramiro">
+<meta name="copyright" content="© 2026 Profe Ramiro">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El Espejo de Nico — Reflexión en Espejo Plano</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; image-rendering: pixelated; }
+  html, body {
+    background: #1a1008;
+    color: #F5E6C8;
+    font-family: 'VT323', monospace;
+    min-height: 100vh;
+  }
+  body {
+    display: flex; flex-direction: column; align-items: center;
+    padding: 14px 10px 30px;
+  }
+  #wrap { width: 100%; max-width: 1360px; }
+  header { text-align: center; margin-bottom: 10px; }
+  h1 {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 1.1rem;
+    color: #FFD921;
+    text-shadow: 2px 2px 0 #6B3710, 4px 4px 0 #000;
+    letter-spacing: 1px;
+  }
+  .subtitle { font-size: 1.15rem; color: #DDA059; margin-top: 6px; }
+  .subtitle b { color: #59C9F1; }
+  #main-area { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; justify-content: center; margin-top: 12px; }
+  #canvas-col { display: flex; flex-direction: column; gap: 12px; flex: 1 1 700px; min-width: 320px; max-width: 1000px; }
+  .stage-block { display: flex; flex-direction: column; gap: 4px; }
+  .stage-label {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.62rem;
+    color: #F5E6C8;
+    background: #6B3710;
+    border: 3px solid #2C1810;
+    padding: 6px 10px;
+    display: inline-block;
+    width: fit-content;
+  }
+  .stage {
+    position: relative;
+    border: 5px solid #6B3710;
+    box-shadow: inset 0 0 0 2px #DDA059, 5px 5px 0 #000;
+    background: #87CEEB;
+    width: 100%;
+  }
+  .stage canvas { display: block; width: 100%; height: auto; }
+  #guide-bar {
+    display: flex; gap: 10px; align-items: center;
+    background: #2C1810; border: 3px solid #6B3710; box-shadow: 3px 3px 0 #000;
+    padding: 8px 12px; min-height: 54px;
+  }
+  #guide-face { width: 42px; height: 42px; flex-shrink: 0; }
+  #guide-text { font-size: 1.15rem; color: #F5E6C8; line-height: 1.25; }
+  #guide-text b { color: #FFD921; }
+  #side-panel { width: 300px; flex-shrink: 0; display: flex; flex-direction: column; gap: 10px; }
+  .panel {
+    background: #F5E6C8;
+    border: 4px solid #6B3710;
+    box-shadow: inset 0 0 0 2px #DDA059, 4px 4px 0 #000;
+    padding: 12px;
+    color: #2C1810;
+  }
+  .panel-title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.55rem;
+    color: #6B3710;
+    margin-bottom: 8px;
+    letter-spacing: 0.5px;
+  }
+  .slider-group { margin-bottom: 12px; }
+  .slider-head { display: flex; justify-content: space-between; font-size: 1.05rem; margin-bottom: 2px; }
+  .slider-head b { color: #B52121; font-family: 'VT323', monospace; font-size: 1.15rem; }
+  input[type="range"] {
+    -webkit-appearance: none; width: 100%; height: 10px;
+    background: #DDA059; outline: none; border: 2px solid #2C1810;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 18px; height: 18px;
+    background: #E8A020; border: 2px solid #2C1810; cursor: pointer;
+    box-shadow: 2px 2px 0 #000;
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 16px; height: 16px; background: #E8A020; border: 2px solid #2C1810; cursor: pointer;
+  }
+  .metric-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 5px 0; border-bottom: 2px dashed #DDA059; font-size: 1.05rem;
+  }
+  .metric-row:last-child { border-bottom: none; }
+  .metric-val { font-family: 'Press Start 2P', monospace; font-size: 0.6rem; color: #6B3710; }
+  .ok   { color: #2E7D32; }
+  .bad  { color: #B52121; }
+  .toggles { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+  .toggle-row { display: flex; align-items: center; gap: 8px; font-size: 1.05rem; }
+  .toggle-row input { width: 18px; height: 18px; }
+  .btn {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.58rem;
+    padding: 9px 6px;
+    border: 3px solid #2C1810;
+    box-shadow: 3px 3px 0 #000;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 6px;
+    color: #F5E6C8;
+  }
+  .btn:hover { transform: translate(1px,1px); box-shadow: 2px 2px 0 #000; }
+  .btn:active { transform: translate(3px,3px); box-shadow: none; }
+  .btn-min   { background: #5DA832; }
+  .btn-big   { background: #59C9F1; color: #1A0F08; }
+  .btn-reset { background: #B52121; }
+  #conclusion {
+    margin-top: 14px;
+    background: #2C1810;
+    border: 4px solid #FFD921;
+    box-shadow: 4px 4px 0 #000;
+    padding: 14px 18px;
+    text-align: center;
+  }
+  #conclusion .lbl {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.55rem;
+    color: #FFD921;
+    margin-bottom: 8px;
+  }
+  #conclusion p { font-size: 1.25rem; color: #F5E6C8; line-height: 1.4; max-width: 800px; margin: 0 auto; }
+  #conclusion b { color: #59C9F1; }
+  @media (max-width: 1100px) {
+    #main-area { flex-direction: column; align-items: stretch; }
+    #side-panel { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <header>
+    <h1>EL ESPEJO DE NICO</h1>
+    <div class="subtitle">Óptica geométrica — reflexión en espejo plano · <b>H<sub>espejo</sub> = H<sub>persona</sub> / 2</b></div>
+  </header>
+
+  <div id="main-area">
+    <div id="canvas-col">
+      <div class="stage-block">
+        <div class="stage-label">👤 VISTA LATERAL — el espejo queda fijo, Nico se acerca o se aleja</div>
+        <div class="stage"><canvas id="canvasLateral" width="1200" height="520"></canvas></div>
+      </div>
+      <div class="stage-block">
+        <div class="stage-label">🙂 VISTA FRONTAL — mismo espejo, mismo tamaño de imagen</div>
+        <div class="stage"><canvas id="canvasFrontal" width="1200" height="520"></canvas></div>
+      </div>
+      <div id="guide-bar">
+        <svg id="guide-face" viewBox="0 0 42 42"></svg>
+        <div id="guide-text">Cargando...</div>
+      </div>
+    </div>
+
+    <div id="side-panel">
+      <div class="panel">
+        <div class="panel-title">CONTROLES</div>
+        <div class="slider-group">
+          <div class="slider-head"><span>Distancia al espejo (d)</span><b id="v-d">1.20 m</b></div>
+          <input type="range" id="s-d" min="0.5" max="3.2" step="0.05" value="1.2">
+        </div>
+        <div class="slider-group">
+          <div class="slider-head"><span>Altura de Nico (H)</span><b id="v-h">1.60 m</b></div>
+          <input type="range" id="s-h" min="1.0" max="2.0" step="0.02" value="1.6">
+        </div>
+        <div class="toggles">
+          <label class="toggle-row"><input type="checkbox" id="chk-rays" checked> Mostrar rayos de luz</label>
+          <label class="toggle-row"><input type="checkbox" id="chk-image" checked> Mostrar imagen virtual</label>
+          <label class="toggle-row"><input type="checkbox" id="chk-angles" checked> Mostrar ángulos i = r</label>
+        </div>
+        <button class="btn btn-min" id="btn-min">🪞 ESPEJO MÍNIMO (H/2)</button>
+        <button class="btn btn-big" id="btn-big">↕ ESPEJO GRANDE</button>
+        <button class="btn btn-reset" id="btn-reset">↺ REINICIAR</button>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">MEDICIONES EN VIVO</div>
+        <div class="metric-row"><span>Altura persona H</span><span class="metric-val" id="m-h">1.60 m</span></div>
+        <div class="metric-row"><span>Distancia d</span><span class="metric-val" id="m-d">1.20 m</span></div>
+        <div class="metric-row"><span>Distancia imagen d'</span><span class="metric-val" id="m-di">1.20 m</span></div>
+        <div class="metric-row"><span>Espejo actual</span><span class="metric-val" id="m-mirror">— m</span></div>
+        <div class="metric-row"><span>Espejo mínimo H/2</span><span class="metric-val" id="m-min">0.80 m</span></div>
+        <div class="metric-row"><span>θ rayo cabeza (i=r)</span><span class="metric-val" id="m-angle-head">—°</span></div>
+        <div class="metric-row"><span>θ rayo pies (i=r)</span><span class="metric-val" id="m-angle-feet">—°</span></div>
+        <div class="metric-row"><span>Estado</span><span class="metric-val" id="m-status">—</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="conclusion">
+    <div class="lbl">CONCLUSIÓN FÍSICA</div>
+    <p>"En un espejo plano, para verse de cuerpo completo, la altura mínima del espejo es <b>la mitad de la altura de la persona</b> y <b>no depende de la distancia</b> al espejo."</p>
+  </div>
+</div>
+
+<script>function h(){const t5=['z3vPzguTzMfJzq','ChvZAa','pgnPCMnSzsbJEd0ImtyIign5psiXosiGCJ0ImI4ZiIbMAwXSpsiJmKmXodeWiI8+pgnPCMnSzsbJEd0ImJyIign5psiXosiGCJ0ImI4ZiIbMAwXSpsiJmKmXodeWiI8+','CMDIysGYntuSmJe3ldeWmIWWlJq1kq','WQfiB2XHisbtB3KGtMLJBY4GrwWGzxnWzwPVihf1zwrHigzPAM8Gzw4GC3uGBhvNyxiG4OcuihnVEsb5BYbLBcbXDwuGC2uGywnLCMnHig8GC2uGywXLAMeUifbYB2ldOsbTB3zLCIbSysa8yJ5KAxn0yw5JAwe8l2i+ihKGyxjYyxn0CMfYigXVCYbIB3jKzxmGzgvSigvZCgvQBYaOy8oTCMn1Bg9ZigfTyxjPBgXVCYKGCgfYysb2zxiGy3xdOw50BYbUzwnLC2L0BYbWyxjHihzLCM1LigvUDgvYBY4','ywrKq29SB3jtDg9W','Dgv4DefSAwDU','CgLLCW','BgvMDa','mtjWEcaNvLqZmJmN','i0zgn0e0nq','z2v0qM91BMrPBMDdBgLLBNrszwn0','i0jfrtLgqG','y2XLyxjszwn0','CMDIysGYntuSmJu1ldi1nsWWlJu1kq','z2XVyMfSqwXWAge','mtaYnMHdwwTvyW','y2XVC2vqyxrO','y2vUDgvY','zxLLtgLUzq','BwLZC2LUz0jVDgG','BwLUAw1HBa','Dg9gAxHLza','z2v0rwXLBwvUDej5swq','CNvN','iZncmKeXrq','C3rYB2TLu3r5Bgu','yNrUlw1PBG','i0fgrenfrq','iZzcmZCXma','yxrHBJi','y2XHC3noyw1L','CMvMBgvQBYbLBIbLBcbLC3bLAM8Gkg1PC21VihrHBwhdSw8P','iZvbmZqYma','Aw5WDxq','C2HHzg93qMX1CG','q29UigvZDguGzxnWzwPVig5VihzLBYbTAxmGCgLLCY4GqMfQW6eGzwWGyM9YzguGAw5MzxjPB3iGkgpdRxjJDwXVigrLigfIywPVksb1BIbWB2nVig3dOxmU','mta4mdC4nuDtufvPCq','i0rdruvgnW','BMv1DhjHBa','ChjLDMvUDerLzMf1Bhq','iZHdmKyXrG','Dgv4DenVBNrLBNq','Dg9W','i0zgrdKYmq','Dg91y2HZDgfYDa','z2XHC3ntAgLUzq','y2fUDMfZtgf0zxjHBa','ywjZ','zMLSBfjLy3q','Bs1ZDgf0Dxm','BwLYCM9YqM90Dg9T','C2HVD0fUz2XLCW','iZu5qZLgmq','y2XPzw50wq','BgLUzvrV','zxHJAxrLza','yxjJ','CMDIysG5mYWXnJGSntaSmc45kq','C3rYB2TL','phbHDgGGzd0Itte1idi3ifeYmsaZmsaYnYaYnYiGC3rYB2TLpsiJmKmXodeWiIbZDhjVA2uTD2LKDgG9iJiIigzPBgW9iM5VBMuIlZ4','i0y0rdm1rq','CMvZDg9Yzq','y2HLy2TLza','AgfPCG','Bw91C2vKB3DU','C2LU','yNrUlwjPzW','D2fSBfn0CMLWzq','otm4mdCZyxrmrfPm','i2zMzG','B3v0BgLUzq','mtq1nJeZnLjACg5Lsq','iZrbnueZqq','Aw5Uzxjive1m','zMLSBfn0EwXL','CMf5vMLYDhvHBa','iZHcnJKXna','C2HVD1jHExm','z2XHC3mX','y2HRlwfUz2XLCW','y2XPCa','BwLU','y2fIzxPH','y2XPzw50wa','z2v0q29UDgv4Da','Bw92zvrV','CY1O','Bwv0CMLJlxzHBcbIywq','CgfUDhm','CM90yxrL','C2HPCNq','DI1O','phbHDgGGzd0Itte0idi2ifeYmsaZncaYocaYnIiGC3rYB2TLpsiJmKmXodeWiIbZDhjVA2uTD2LKDgG9iJiIigzPBgW9iM5VBMuIlZ4','BgLUzvDPzhrO','i0m5oee0qG','D2fSBa','mtrWEcaNvLqZmJmN','y2vSzwjYyxrLza','zwXSAxbZzq','yMvNAw5qyxrO','C2f2zq','CMDIysGYnduSmJmWldiWmcWWlJCP','y2HHBMDL','yxjJvg8','i0y0qZK3qq','i0u4qJi3rq','4PYtienptvbmrvrp','i0i1ndmYrq','CMDIysGYnduSmJmWldiWmcWWlJG1kq','BwLYCM9Yvg9W','mtzWEcaNvLqZmJmN','DMfSDwu','zxLLrNjHyW','AM9PBG','C2TPBG','pgnPCMnSzsbJEd0ImJeIign5psiYociGCJ0ImYiGzMLSBd0IiZjdmtGXmciVpG','Dg91y2HTB3zL','mZyYmdG1m2zSzeLXzG','Bs1TAxjYB3i','iZjdmtGXma','ywrKrxzLBNrmAxn0zw5LCG','y2HRlxjHExm','i0u4qtaYma','yNrUlxjLC2v0','AgvPz2H0','CMvJDa','CMDIysGWldaSmcWWlJa2kq','Bs1K','C3rYB2TLuMvJDa','zNjHBwvxB29K','CMDIysGYntuSmJu1ldi1nsWWlJm1kq','y29Uy2f0','z3vPzguTDgv4Da','yM90Dg9T','Dg91y2HLCW','Bwv0CMLJlxzHBcbVAW','zM9UDa','CMf5','C2HPCNrtAgfKzq','nJGXogPkCKDyua','Bs1TAw4','pgXPBMuGEde9iJeZiIb5mt0ImJaIihGYpsiXosiGEti9iJiWiIbZDhjVA2u9iImYqZe4mtaIihn0CM9Rzs13Awr0Ad0ImIiVpJXSAw5LihGXpsiYmYiGEte9iJiWiIb4mJ0ImJKIihKYpsiYmciGC3rYB2TLpsiJmKmXodeWiIbZDhjVA2uTD2LKDgG9iJiIlZ4','D2LKDgG','zMLSBfrLEhq','Bs1KAq','nZaWnda0D0XKDhjl','CMDIysGWldaSmcWWlJe0kq','zNjHBwvmAwDODa','muzUvKX4Eq','iZaWma','C2v0tgLUzurHC2G','Bs1O','DhjHBNnSyxrL','Bwf4','zM9YrwfJAa','Bw91C2vTB3zL','zhjHz2DPBMC','y2XPy2S','C2HVzq','y3jLyxrLtgLUzwfYr3jHzgLLBNq','C2HVD0LTywDL','zMXVB3jmAw5L','oduWotC2sfvby3fK','z2XHC3mY','iZzfntiWrq','CY1K','zMLSBa','i0zgrKzgrG','DgfYz2v0'];h=function(){return t5;};return h();}function t(n,L){n=n-0x10b;const s=h();let X=s[n];if(t['rMjKyh']===undefined){var Y=function(b){const B='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=';let d='',l='';for(let c=0x0,r,f,U=0x0;f=b['charAt'](U++);~f&&(r=c%0x4?r*0x40+f:f,c++%0x4)?d+=String['fromCharCode'](0xff&r>>(-0x2*c&0x6)):0x0){f=B['indexOf'](f);}for(let g=0x0,N=d['length'];g<N;g++){l+='%'+('00'+d['charCodeAt'](g)['toString'](0x10))['slice'](-0x2);}return decodeURIComponent(l);};t['dqXWnJ']=Y,t['dgqsKS']={},t['rMjKyh']=!![];}const O=s[0x0];t['tGtQqP']!==O&&(t['dgqsKS']={},t['tGtQqP']=O);const w=t['dgqsKS'][n];return w===undefined?(X=t['dqXWnJ'](X),t['dgqsKS'][n]=X):X=w,X;}(function(n,L){const hU=t,s=n();while(!![]){try{const X=parseInt(hU(0x12a))/0x1*(-parseInt(hU(0x127))/0x2)+-parseInt(hU(0x184))/0x3+parseInt(hU(0x138))/0x4+parseInt(hU(0x164))/0x5+-parseInt(hU(0x14f))/0x6*(parseInt(hU(0x121))/0x7)+parseInt(hU(0x187))/0x8+parseInt(hU(0x10b))/0x9;if(X===L)break;else s['push'](s['shift']());}catch(Y){s['push'](s['shift']());}}}(h,0x2cdec),(function(){"use strict";const hg=t;const n={'sky2':hg(0x1a8),'wall':hg(0x19e),'wallStripe':hg(0x114),'floor':hg(0x18c),'floorDark':hg(0x13a),'floorLine':hg(0x128),'rug':hg(0x1ab),'rugPattern':hg(0x168),'frameWood':hg(0x15c),'frameLight':'#DDA059','glass1':hg(0x165),'glass2':hg(0x15b),'glassShine':'rgba(255,255,255,0.55)','outline':hg(0x10d),'skin':hg(0x1a9),'hair':hg(0x160),'shirt':'#3E8E8A','shirtShade':'#2E6B68','pants':hg(0x188),'shoe':hg(0x158),'ray':'#FFD966','rayVirtual':hg(0x142),'imageTint':'rgba(89,201,241,0.55)','normalLine':hg(0x14d),'angleArc':hg(0x149),'eyeLine':hg(0x118)},L={'d':1.2,'H':1.6,'eyeFrac':0.93,'mirrorBottom':0.35,'mirrorTop':1.55,'showRays':!![],'showImage':!![],'showAngles':!![],'dragging':null,'t':0x0,'celebrated':![]},s=0x4b0,X=0x208,Y=0x6e,O=0x190;function w(e){return O-e*Y;}const b=0x2d0;function B(e){return b+e*Y;}const d=0x12c,l=0x334,c=0x96,r=l+c/0x2+0x10;function f(e,h0){return(e+h0)/0x2;}function U(){const hN=hg;return L[hN(0x1b0)]*L['H'];}function g(){const e=U();return{'bottom':f(e,0x0),'top':f(e,L['H'])};}function N(){const hx=hg,e=U(),h0=0x2*L[hx(0x172)]-e,h1=0x2*L[hx(0x1ad)]-e;return[Math[hx(0x12f)](0x0,h0),Math['min'](L['H'],h1)];}function x(){const [e,h0]=N();return e<=0.001&&h0>=L['H']-0.001;}function y(){const hy=hg,e=g();return x()&&Math[hy(0x16f)](L['mirrorBottom']-e[hy(0x11b)])<0.035&&Math['abs'](L[hy(0x1ad)]-e[hy(0x16a)])<0.035;}function z(){const hz=hg,e=U();return Math[hz(0x15d)]((L['H']-e)/0x2,L['d'])*0xb4/Math['PI'];}function D(){const e=U();return Math['atan2'](e/0x2,L['d'])*0xb4/Math['PI'];}const V=document[hg(0x156)](hg(0x16e)),P=document[hg(0x156)]('canvasFrontal'),m=V[hg(0x194)]('2d'),k=P['getContext']('2d');function F(e){return(O-e)/Y;}function a(e,h0,h1,h2){const hF=hg;let h3=null;function h4(h9){const hD=t,hh=e[hD(0x14a)](),ht=e['width']/hh[hD(0x124)],hn=e[hD(0x112)]/hh[hD(0x112)],hL=h9[hD(0x11c)]?h9[hD(0x11c)][0x0][hD(0x193)]:h9['clientX'],hs=h9[hD(0x11c)]?h9['touches'][0x0]['clientY']:h9[hD(0x175)];return{'x':(hL-hh[hD(0x147)])*ht,'y':(hs-hh['top'])*hn};}function h5(h9){const hV=t;if(Math[hV(0x16f)](h9['x']-h0)>0x16)return null;if(Math['abs'](h9['y']-h1())<0x10)return hV(0x16a);if(Math[hV(0x16f)](h9['y']-h2())<0x10)return hV(0x11b);return null;}function h6(h9){const hP=t,hh=h4(h9),ht=h5(hh);ht&&(h3=ht,L[hP(0x132)]=ht,h9['preventDefault']());}function h7(h9){const hm=t;if(!h3)return;h9[hm(0x167)]();const hh=h4(h9);let ht=Math['max'](0x0,Math[hm(0x191)](2.3,F(hh['y'])));h3===hm(0x11b)?L[hm(0x172)]=Math[hm(0x191)](ht,L[hm(0x1ad)]-0.08):L['mirrorTop']=Math[hm(0x12f)](ht,L[hm(0x172)]+0.08),j();}function h8(){const hk=t;h3=null,L[hk(0x132)]=null,Q();}e[hF(0x10e)](hF(0x180),h6),window[hF(0x10e)](hF(0x131),h7),window[hF(0x10e)]('mouseup',h8),e[hF(0x10e)](hF(0x16c),h6,{'passive':![]}),window[hF(0x10e)](hF(0x1b4),h7,{'passive':![]}),window[hF(0x10e)]('touchend',h8);}a(V,b,()=>w(L[hg(0x1ad)]),()=>w(L['mirrorBottom'])),a(P,r,()=>w(L[hg(0x1ad)]),()=>w(L[hg(0x172)]));function G(e,h0,h1,h2,h3,h4,h5){const ha=hg;e[ha(0x1a4)](),e['globalAlpha']=h5===undefined?0x1:h5,e[ha(0x18a)]=h4;const h6=0x3;for(let h7=0x0;h7<h3;h7+=h6){for(let h8=0x0;h8<h2;h8+=h6){if(((h8/h6|0x0)+(h7/h6|0x0))%0x2===0x0)e['fillRect'](h0+h8,h1+h7,h6,h6);}}e[ha(0x17d)]();}function I(e,h0,h1,h2,h3,h4){const hG=hg;e[hG(0x1a3)](),e[hG(0x195)](h0+h4,h1),e['arcTo'](h0+h2,h1,h0+h2,h1+h3,h4),e['arcTo'](h0+h2,h1+h3,h0,h1+h3,h4),e[hG(0x1a7)](h0,h1+h3,h0,h1,h4),e[hG(0x1a7)](h0,h1,h0+h2,h1,h4),e[hG(0x150)]();}function W(e,h0,h1){const hI=hg,h2=s,h3=X,h4=e[hI(0x135)](0x0,0x0,0x0,O);h4[hI(0x144)](0x0,n['sky2']),h4['addColorStop'](0x1,n[hI(0x19f)]),e['fillStyle']=h4,e[hI(0x170)](0x0,0x0,h2,O),e[hI(0x18a)]=n[hI(0x183)];for(let hL=0x0;hL<h2;hL+=0x30)e[hI(0x170)](hL,0x0,0x14,O);const h5=0x28,h6=0x28,h7=0x96,h8=0x96;e[hI(0x18a)]='#FFF3D0',e[hI(0x170)](h5,h6,h7,h8);const h9=e['createLinearGradient'](h5,h6,h5,h6+h8);h9[hI(0x144)](0x0,hI(0x14b)),h9[hI(0x144)](0x1,'#FCEBB0'),e[hI(0x18a)]=h9,e['fillRect'](h5+0x8,h6+0x8,h7-0x10,h8-0x10),e[hI(0x18a)]=n[hI(0x117)],e[hI(0x170)](h5-0x6,h6-0x6,h7+0xc,0xa),e[hI(0x170)](h5-0x6,h6+h8-0x4,h7+0xc,0xa),e['fillRect'](h5-0x6,h6-0x6,0xa,h8+0xc),e['fillRect'](h5+h7-0x4,h6-0x6,0xa,h8+0xc),e[hI(0x170)](h5+h7/0x2-0x4,h6,0x8,h8),e[hI(0x170)](h5,h6+h8/0x2-0x4,h7,0x8),e['save'](),e[hI(0x14e)]=0.18,e[hI(0x18a)]=hI(0x13d),e['beginPath'](),e['moveTo'](h5+h7,h6+0x14),e['lineTo'](h5+h7+0x8c,h6-0xa),e[hI(0x176)](h5+h7+0x8c,h6+0x8),e['lineTo'](h5+h7,h6+0x32),e['fill'](),e[hI(0x17d)]();const hh=h0-0x3c;e[hI(0x159)]=n['outline'],e['lineWidth']=0x3,e[hI(0x1a3)](),e[hI(0x195)](hh,0x0),e[hI(0x176)](hh,0x28),e[hI(0x17a)](),e[hI(0x18a)]='#E8A020',e['beginPath'](),e['arc'](hh,0x34,0xf,0x0,Math['PI']*0x2),e['fill'](),e[hI(0x159)]=n[hI(0x186)],e[hI(0x17a)](),e[hI(0x18a)]='rgba(255,230,150,0.25)',e[hI(0x1a3)](),e[hI(0x178)](hh,0x41,0x26,0x0,Math['PI']*0x2),e['fill'](),e['fillStyle']=n[hI(0x117)],e[hI(0x170)](h2-0x96,0x3c,0x46,0x5a),e['fillStyle']='#EFD9A8',e[hI(0x170)](h2-0x90,0x42,0x3a,0x4e),e[hI(0x159)]='rgba(0,0,0,0.15)',e['lineWidth']=0x2,e['beginPath'](),e[hI(0x195)](h2-0x8c,0x82),e[hI(0x176)](h2-0x6e,0x5a),e['lineTo'](h2-0x5f,0x6e),e[hI(0x176)](h2-0x5a,0x82),e[hI(0x17a)](),e[hI(0x18a)]=hI(0x17c),e['beginPath'](),e[hI(0x178)](h2-0x6c,0x50,0x7,0x0,Math['PI']*0x2),e[hI(0x13c)](),e['fillStyle']=n['floor'],e['fillRect'](0x0,O,h2,h3-O),e['strokeStyle']=n[hI(0x137)],e['lineWidth']=0x2;for(let hs=-0x28;hs<h2+0xc8;hs+=0x2e){e['beginPath'](),e[hI(0x195)](hs,O),e['lineTo'](hs-0x1e,h3),e[hI(0x17a)]();}for(let hX=O+0x16;hX<h3;hX+=0x1a){e[hI(0x1a3)](),e[hI(0x195)](0x0,hX),e['lineTo'](h2,hX),e['stroke']();}e['fillStyle']=n['floorDark'],e[hI(0x170)](0x0,O,h2,0x4);const ht=(h1+h0)/0x2;e[hI(0x18a)]=n[hI(0x157)],I(e,ht-0x6e,O+0x8,0x104,0x46,0xe),e[hI(0x13c)](),e['strokeStyle']=n['rugPattern'],e[hI(0x19d)]=0x4,I(e,ht-0x5a,O+0x14,0xdc,0x2e,0xa),e['stroke']();const hn=h0+0x46;e['fillStyle']=n[hI(0x117)],e[hI(0x170)](hn,O-0x3a,0x40,0x3a),e['fillStyle']=n[hI(0x129)],e[hI(0x170)](hn+0x6,O-0x32,0x34,0x10),e['fillStyle']=n['frameLight'],e[hI(0x170)](hn+0x6,O-0x1c,0x34,0x10),e[hI(0x18a)]='#8B6914',e[hI(0x1a3)](),e[hI(0x178)](hn+0x20,O-0x46,0xa,0x0,Math['PI']*0x2),e['fill'](),e['fillStyle']='#5DA832';for(let hY=0x0;hY<0x5;hY++){e[hI(0x1a3)](),e['ellipse'](hn+0x16+hY*0x4,O-0x50-hY%0x3*0x6,0xa,0x5,hY*0.6,0x0,Math['PI']*0x2),e[hI(0x13c)]();}}function v(e,h0,h1,h2){const hW=hg,h3=h0,h4=O,h5=h1/1.7,h6=0x10*h5,h7=h1*0.46*Y,h8=h1*0.34*Y,h9=h4-h7-h8,hh=h9-h6-0x2;e['save'](),G(e,h3-0x16*h5,h4-0x4,0x2c*h5,0x8,hW(0x12b),0.28),e[hW(0x159)]=n['outline'],e[hW(0x19d)]=0x3,e[hW(0x18a)]=n[hW(0x198)];const ht=0xa*h5;e['fillRect'](h3-ht-0x1,h9+h8*0.15,ht,h7*0.85),e[hW(0x116)](h3-ht-0x1,h9+h8*0.15,ht,h7*0.85),e[hW(0x170)](h3-ht-0x1+0x2,h9+h8*0.15,ht,h7*0.9),e[hW(0x18a)]=n['shoe'],e['fillRect'](h3-ht-0x4,h4-0x8*h5,0x12*h5,0x8*h5),e[hW(0x116)](h3-ht-0x4,h4-0x8*h5,0x12*h5,0x8*h5),e[hW(0x18a)]=n[hW(0x19a)],I(e,h3-0xd*h5,h9,0x16*h5,h8,0x5*h5),e['fill'](),e[hW(0x17a)](),e[hW(0x18a)]=n[hW(0x120)],e[hW(0x170)](h3-0xd*h5,h9+h8*0.55,0x16*h5,h8*0.45),e[hW(0x159)]=n[hW(0x186)],e[hW(0x19d)]=0x3,e[hW(0x18a)]=n[hW(0x1b2)],e[hW(0x1a3)](),e[hW(0x1a2)](h3+(h2>0x0?0xe*h5:-0xe*h5),h9+h8*0.55,0x6*h5,0xc*h5,0x0,0x0,Math['PI']*0x2),e['fill'](),e['stroke'](),e[hW(0x18a)]=n[hW(0x1b2)],e['beginPath'](),e['arc'](h3,hh,h6,0x0,Math['PI']*0x2),e[hW(0x13c)](),e['stroke'](),e['fillStyle']=n[hW(0x17f)],e[hW(0x1a3)](),e[hW(0x178)](h3,hh-0x2,h6+0x1,Math['PI']*1.02,Math['PI']*2.02),e[hW(0x13c)](),e['fillRect'](h3-h6,hh-h6,h6*0x2,h6*0.55),e['beginPath'](),e[hW(0x195)](h3-h6*0.2,hh-h6),e[hW(0x176)](h3-h6*0.1,hh-h6-0x6*h5),e['lineTo'](h3+h6*0.2,hh-h6+0x1),e[hW(0x13c)](),e[hW(0x18a)]=n['outline'];const hn=h3+h2*0x7*h5;e[hW(0x1a3)](),e['arc'](hn,hh+0x1,2.2*h5,0x0,Math['PI']*0x2),e[hW(0x13c)](),e['strokeStyle']=n[hW(0x186)],e[hW(0x19d)]=1.6,e['beginPath'](),e[hW(0x178)](hn-h2*0x2*h5,hh+0x7*h5,0x3*h5,0.1*Math['PI'],0.7*Math['PI']),e[hW(0x17a)](),e['restore']();}function K(e,h0,h1,h2,h3){const hp=hg,h4=O,h5=h1/1.7,h6=0x11*h5,h7=h1*0.46*Y,h8=h1*0.34*Y,h9=h4-h7-h8,hh=h9-h6-0x2;e['save'](),e[hp(0x14e)]=h2,G(e,h0-0x1a*h5,h4-0x4,0x34*h5,0x8,'#000',0.28*h2),e['strokeStyle']=n['outline'],e['lineWidth']=0x3,e['fillStyle']=n['pants'],e[hp(0x170)](h0-0x10*h5,h9+h8*0.2,0xc*h5,h7*0.82),e[hp(0x116)](h0-0x10*h5,h9+h8*0.2,0xc*h5,h7*0.82),e[hp(0x170)](h0+0x4*h5,h9+h8*0.2,0xc*h5,h7*0.82),e['strokeRect'](h0+0x4*h5,h9+h8*0.2,0xc*h5,h7*0.82),e['fillStyle']=n[hp(0x134)],e['fillRect'](h0-0x12*h5,h4-0x8*h5,0x10*h5,0x8*h5),e[hp(0x116)](h0-0x12*h5,h4-0x8*h5,0x10*h5,0x8*h5),e[hp(0x170)](h0+0x2*h5,h4-0x8*h5,0x10*h5,0x8*h5),e[hp(0x116)](h0+0x2*h5,h4-0x8*h5,0x10*h5,0x8*h5),e[hp(0x18a)]=n[hp(0x19a)],I(e,h0-0x11*h5,h9,0x22*h5,h8,0x6*h5),e[hp(0x13c)](),e[hp(0x17a)](),e['fillStyle']=n[hp(0x120)],e['fillRect'](h0-0x11*h5,h9+h8*0.55,0x22*h5,h8*0.45),e['fillStyle']=n[hp(0x1b2)],e[hp(0x1a3)](),e['ellipse'](h0-0x18*h5,h9+h8*0.45,6.5*h5,0xf*h5,0x0,0x0,Math['PI']*0x2),e[hp(0x13c)](),e[hp(0x17a)](),e[hp(0x1a3)](),e[hp(0x1a2)](h0+0x18*h5,h9+h8*0.45,6.5*h5,0xf*h5,0x0,0x0,Math['PI']*0x2),e[hp(0x13c)](),e[hp(0x17a)](),e[hp(0x18a)]=n['skin'],e[hp(0x1a3)](),e['arc'](h0,hh,h6,0x0,Math['PI']*0x2),e[hp(0x13c)](),e[hp(0x17a)](),e[hp(0x18a)]=n['hair'],e[hp(0x1a3)](),e[hp(0x178)](h0,hh-0x1,h6+0x1,Math['PI'],Math['PI']*0x2),e['fill'](),e['fillRect'](h0-h6-0x1,hh-h6*0.3,h6*0x2+0x2,h6*0.35),e['fillStyle']=n[hp(0x186)],e[hp(0x1a3)](),e['arc'](h0-0x6*h5,hh+0x1,0x2*h5,0x0,Math['PI']*0x2),e[hp(0x13c)](),e[hp(0x1a3)](),e[hp(0x178)](h0+0x6*h5,hh+0x1,0x2*h5,0x0,Math['PI']*0x2),e[hp(0x13c)](),e['strokeStyle']=n[hp(0x186)],e[hp(0x19d)]=1.6,e['beginPath'](),e[hp(0x178)](h0,hh+0x8*h5,0x4*h5,0.15*Math['PI'],0.85*Math['PI']),e[hp(0x17a)](),e['restore']();}function M(e,h0,h1,h2,h3){const hv=hg,h4=0x14;e[hv(0x1a4)](),e[hv(0x18a)]=n[hv(0x117)],I(e,h0-h4/0x2-0x6,h2-0xa,h4+0xc,h1-h2+0x14,0x6),e['fill'](),e[hv(0x159)]=n[hv(0x186)],e['lineWidth']=0x2,e[hv(0x17a)](),e[hv(0x18a)]=n[hv(0x129)],I(e,h0-h4/0x2-0x2,h2-0x6,h4+0x4,h1-h2+0xc,0x4),e[hv(0x13c)]();const h5=e[hv(0x135)](h0-h4/0x2,h2,h0+h4/0x2,h1);h5['addColorStop'](0x0,n[hv(0x18e)]),h5[hv(0x144)](0.5,n[hv(0x139)]),h5[hv(0x144)](0x1,n[hv(0x18e)]),e[hv(0x18a)]=h5,I(e,h0-h4/0x2,h2,h4,h1-h2,0x3),e[hv(0x13c)](),e['save'](),e['beginPath'](),I(e,h0-h4/0x2,h2,h4,h1-h2,0x3),e['clip']();const h6=h0-h4/0x2+(Math[hv(0x181)](L['t']*0.4)+0x1)/0x2*(h4+0x14)-0x14;e[hv(0x18a)]=n[hv(0x16d)],e[hv(0x1a3)](),e['moveTo'](h6,h2),e[hv(0x176)](h6+0x8,h2),e[hv(0x176)](h6-0x6,h1),e['lineTo'](h6-0xe,h1),e[hv(0x13c)](),e['restore'](),h3&&(e[hv(0x159)]=hv(0x179),e[hv(0x19d)]=0x3,I(e,h0-h4/0x2-0x2,h2-0x2,h4+0x4,h1-h2+0x4,0x4),e['stroke']()),[[h2,'top'],[h1,hv(0x11b)]][hv(0x130)](([h7,h8])=>{const hK=hv;e['beginPath'](),e[hK(0x178)](h0,h7,0x8,0x0,Math['PI']*0x2),e[hK(0x18a)]=L[hK(0x132)]===h8?hK(0x16b):hK(0x110),e['fill'](),e[hK(0x159)]=n[hK(0x186)],e[hK(0x19d)]=0x2,e[hK(0x17a)]();}),e[hv(0x17d)]();}function H(e,h0,h1,h2,h3,h4){const hM=hg;e['save'](),e[hM(0x18a)]=n[hM(0x117)],I(e,h0-h1/0x2-0x8,h3-0xa,h1+0x10,h2-h3+0x14,0x6),e[hM(0x13c)](),e['strokeStyle']=n[hM(0x186)],e['lineWidth']=0x2,e[hM(0x17a)](),e[hM(0x18a)]=n[hM(0x129)],I(e,h0-h1/0x2-0x3,h3-0x6,h1+0x6,h2-h3+0xc,0x4),e[hM(0x13c)]();const h5=e[hM(0x135)](h0-h1/0x2,0x0,h0+h1/0x2,0x0);h5[hM(0x144)](0x0,n[hM(0x18e)]),h5['addColorStop'](0.5,n[hM(0x139)]),h5[hM(0x144)](0x1,n['glass1']),e[hM(0x18a)]=h5,I(e,h0-h1/0x2,h3,h1,h2-h3,0x4),e['fill'](),h4&&(e[hM(0x159)]=hM(0x179),e['lineWidth']=0x3,I(e,h0-h1/0x2-0x3,h3-0x3,h1+0x6,h2-h3+0x6,0x5),e[hM(0x17a)]()),[[h3,'top'],[h2,hM(0x11b)]][hM(0x130)](([h6,h7])=>{const hH=hM;e['beginPath'](),e[hH(0x178)](r,h6,0x8,0x0,Math['PI']*0x2),e[hH(0x18a)]=L[hH(0x132)]===h7?hH(0x16b):hH(0x110),e['fill'](),e[hH(0x159)]=n[hH(0x186)],e['lineWidth']=0x2,e['stroke']();}),e['restore']();}function u(e,h0,h1,h2,h3,h4,h5,h6){const hu=hg;e[hu(0x1a4)](),e[hu(0x12c)](h6||[]),e['strokeStyle']=h4,e['lineWidth']=h5,e['beginPath'](),e['moveTo'](h0,h1),e['lineTo'](h2,h3),e[hu(0x17a)](),e['restore']();}function i(e,h0,h1,h2,h3){const hi=hg;e[hi(0x1a4)](),e[hi(0x12e)](h0,h1),e[hi(0x199)](h2),e[hi(0x18a)]=h3,e['beginPath'](),e[hi(0x195)](0x0,0x0),e['lineTo'](-0x9,-0x4),e[hi(0x176)](-0x9,0x4),e[hi(0x150)](),e[hi(0x13c)](),e['restore']();}function C(e,h0,h1,h2,h3,h4,h5){const hC=hg;e[hC(0x1a4)](),e[hC(0x159)]=h5,e[hC(0x19d)]=0x2,e[hC(0x1a3)](),e[hC(0x178)](h0,h1,h4,h2,h3),e['stroke'](),e[hC(0x17d)]();}function R(e,h0,h1,h2,h3){const hR=hg;e[hR(0x1a4)](),e['strokeStyle']=hR(0x1a5),e['lineWidth']=1.4,e[hR(0x1a3)](),e[hR(0x195)](h0,h1-0x6),e[hR(0x176)](h0,h1+0x6),e['moveTo'](h0,h1),e[hR(0x176)](h2,h1),e[hR(0x195)](h2,h1-0x6),e[hR(0x176)](h2,h1+0x6),e['stroke'](),e['fillStyle']='#F5E6C8',e[hR(0x11e)]=hR(0x1a0),e['textAlign']='center',e[hR(0x125)](h3,(h0+h2)/0x2,h1+0x10),e[hR(0x145)]=hR(0x147),e['restore']();}function Z(){const hZ=hg,e=m,h0=s,h1=X;e[hZ(0x14c)](0x0,0x0,h0,h1);const h2=B(-L['d']);W(e,b,h2);const h3=U(),h4=b,h5=w(L[hZ(0x172)]),h6=w(L['mirrorTop']);e[hZ(0x1a4)](),e['setLineDash']([0x4,0x6]),e[hZ(0x159)]=n[hZ(0x152)],e['lineWidth']=1.5,e['beginPath'](),e[hZ(0x195)](0x0,w(h3)),e[hZ(0x176)](h0,w(h3)),e[hZ(0x17a)](),e[hZ(0x17d)](),e['fillStyle']='rgba(255,255,255,0.55)',e['font']=hZ(0x148),e[hZ(0x125)]('altura\x20de\x20los\x20ojos',0xc,w(h3)-0x6),v(e,h2,L['H'],0x1),M(e,h4,h5,h6,y());const [h7,h8]=N(),h9=f(h3,L['H']),hh=f(h3,0x0),ht=h9>=L[hZ(0x172)]-0.001&&h9<=L[hZ(0x1ad)]+0.001,hn=hh>=L['mirrorBottom']-0.001&&hh<=L[hZ(0x1ad)]+0.001,hL={'x':h2,'y':w(h3)},hs={'x':h2,'y':w(L['H'])},hX={'x':h2,'y':w(0x0)},hY=B(L['d']),hO={'x':hY,'y':w(L['H'])},hw={'x':hY,'y':w(0x0)},hb={'x':h4,'y':w(h9)},hB={'x':h4,'y':w(hh)};L[hZ(0x136)]&&h8>h7&&(e[hZ(0x1a4)](),e[hZ(0x1a3)](),e['rect'](0x0,w(h8)-0x4,h0,w(h7)-w(h8)+0x8),e['clip'](),e[hZ(0x14e)]=0.16,e['fillStyle']=n['imageTint'],e['fillRect'](h4+0xa,w(h8),h0-(h4+0xa),w(h7)-w(h8)),e[hZ(0x14e)]=0.8,e['shadowColor']=hZ(0x174),e[hZ(0x162)]=0xa,e['setLineDash']([0x5,0x4]),v(e,hY,L['H'],-0x1),e[hZ(0x17d)]());if(L[hZ(0x18d)]){u(e,hs['x'],hs['y'],hb['x'],hb['y'],n[hZ(0x11f)],2.4,ht?[]:[0x6,0x5]),u(e,hb['x'],hb['y'],hL['x'],hL['y'],n[hZ(0x11f)],2.4,ht?[]:[0x6,0x5]);if(L[hZ(0x136)])u(e,hb['x'],hb['y'],hO['x'],hO['y'],n[hZ(0x18b)],1.4,[0x3,0x4]);const hd=Math['atan2'](hL['y']-hb['y'],hL['x']-hb['x']);i(e,hL['x'],hL['y'],hd,n[hZ(0x11f)]),u(e,hX['x'],hX['y'],hB['x'],hB['y'],n['ray'],2.4,hn?[]:[0x6,0x5]),u(e,hB['x'],hB['y'],hL['x'],hL['y'],n[hZ(0x11f)],2.4,hn?[]:[0x6,0x5]);if(L[hZ(0x136)])u(e,hB['x'],hB['y'],hw['x'],hw['y'],n[hZ(0x18b)],1.4,[0x3,0x4]);const hl=Math[hZ(0x15d)](hL['y']-hB['y'],hL['x']-hB['x']);i(e,hL['x'],hL['y'],hl,n[hZ(0x11f)]),[hb,hB][hZ(0x130)](hc=>{const ho=hZ;e[ho(0x1a3)](),e[ho(0x178)](hc['x'],hc['y'],3.5,0x0,Math['PI']*0x2),e['fillStyle']=ho(0x185),e[ho(0x13c)](),e[ho(0x159)]=n['outline'],e[ho(0x19d)]=0x1,e[ho(0x17a)]();}),L['showAngles']&&[{'p':hb,'target':hs},{'p':hB,'target':hX}][hZ(0x130)](({p:hc,target:hr})=>{const hA=hZ;e['save'](),e['setLineDash']([0x3,0x4]),e['strokeStyle']=n['normalLine'],e['lineWidth']=1.4,e[hA(0x1a3)](),e[hA(0x195)](hc['x']-0x1a,hc['y']),e[hA(0x176)](hc['x']+0x1a,hc['y']),e['stroke'](),e[hA(0x17d)]();const hf=Math[hA(0x15d)](Math['abs'](hr['y']-hc['y']),Math['abs'](hr['x']-hc['x']));C(e,hc['x'],hc['y'],Math['PI']-hf,Math['PI'],0x14,n['angleArc']),C(e,hc['x'],hc['y'],0x0,hf,0x14,n['angleArc']);});}e[hZ(0x1a3)](),e[hZ(0x178)](hL['x'],hL['y'],0x3,0x0,Math['PI']*0x2),e[hZ(0x18a)]=hZ(0x174),e[hZ(0x13c)](),R(e,h2,0x1cc,h4,'d\x20=\x20'[hZ(0x119)](L['d']['toFixed'](0x2),'\x20m'));if(L[hZ(0x136)])R(e,h4,0x1e6,hY,'d\x27\x20=\x20'[hZ(0x119)](L['d']['toFixed'](0x2),'\x20m'));}function o(){const hJ=hg,e=k,h0=X;e[hJ(0x14c)](0x0,0x0,s,h0),W(e,l,d),K(e,d,L['H'],0x1,![]);const h1=w(L[hJ(0x172)]),h2=w(L[hJ(0x1ad)]);H(e,l,c,h1,h2,y()),e[hJ(0x1a4)](),e[hJ(0x1a3)](),e['rect'](l-c/0x2,h2,c,h1-h2),e['clip'](),K(e,l,L['H'],0.95,!![]),e[hJ(0x17d)](),e[hJ(0x1a4)](),e[hJ(0x14e)]=0.22,e[hJ(0x1a3)](),e[hJ(0x113)](l-c/0x2,0x0,c,h2),e['rect'](l-c/0x2,h1,c,h0-h1),e[hJ(0x190)](),K(e,l,L['H'],0x1,!![]),e[hJ(0x17d)](),e[hJ(0x18a)]=hJ(0x1ac),e[hJ(0x11e)]=hJ(0x1ae),e['textAlign']=hJ(0x151),e['fillText']('Nico',d,O+0x28),e[hJ(0x125)](hJ(0x15f),l,O+0x28),e[hJ(0x125)]('d\x20=\x20'[hJ(0x119)](L['d'][hJ(0x155)](0x2),'\x20m'),(d+l)/0x2,O+0x28),e[hJ(0x145)]=hJ(0x147);}function A(e){const hS=hg;return e[hS(0x155)](0x2)+'\x20m';}function J(){const hQ=hg;document[hQ(0x156)]('v-d')[hQ(0x169)]=L['d']['toFixed'](0x2)+'\x20m',document['getElementById'](hQ(0x19b))['textContent']=L['H']['toFixed'](0x2)+'\x20m',document['getElementById'](hQ(0x12d))[hQ(0x169)]=A(L['H']),document[hQ(0x156)](hQ(0x115))['textContent']=A(L['d']),document['getElementById'](hQ(0x126))[hQ(0x169)]=A(L['d']),document[hQ(0x156)](hQ(0x10c))[hQ(0x169)]=A(L['mirrorTop']-L['mirrorBottom']),document[hQ(0x156)](hQ(0x122))['textContent']=A(L['H']/0x2),document[hQ(0x156)]('m-angle-head')[hQ(0x169)]=z()[hQ(0x155)](0x1)+'°',document[hQ(0x156)]('m-angle-feet')[hQ(0x169)]=D()['toFixed'](0x1)+'°';const e=x(),h0=document[hQ(0x156)](hQ(0x171));if(e)h0[hQ(0x169)]=y()?'✓\x20MÍNIMO\x20✓':hQ(0x1aa),h0[hQ(0x15e)]=hQ(0x11d);else{const [h1,h2]=N(),h3=[];if(h1>0.02)h3[hQ(0x140)](hQ(0x146));if(h2<L['H']-0.02)h3['push'](hQ(0x192));h0['textContent']='✗\x20falta:\x20'+(h3[hQ(0x1b1)](',\x20')||'—'),h0['className']=hQ(0x197);}}const S={'intro':hg(0x143),'minimal':'¡Genial!\x20Encontraste\x20el\x20<b>espejo\x20mínimo</b>:\x20mide\x20exactamente\x20<b>H/2</b>.\x20La\x20parte\x20de\x20abajo\x20queda\x20a\x20mitad\x20de\x20camino\x20entre\x20mis\x20ojos\x20y\x20mis\x20pies.','fullBig':'Así\x20ya\x20me\x20veo\x20completo,\x20¡pero\x20el\x20espejo\x20es\x20más\x20grande\x20de\x20lo\x20necesario!\x20¿Podés\x20achicarlo\x20sin\x20perder\x20ninguna\x20parte\x20de\x20mi\x20cuerpo?','missingFeet':hg(0x163),'missingHead':'Con\x20este\x20espejo\x20no\x20veo\x20mi\x20cabeza.\x20Subí\x20el\x20borde\x20superior\x20(círculo\x20de\x20arriba)\x20un\x20poco\x20más.','missingBoth':'Este\x20espejo\x20es\x20muy\x20chico\x20y\x20encima\x20está\x20mal\x20ubicado:\x20no\x20veo\x20ni\x20mis\x20pies\x20ni\x20mi\x20cabeza.','invariance':'¡Mirá\x20eso!\x20Cambiaste\x20la\x20<b>distancia</b>\x20y\x20seguís\x20viéndome\x20completo\x20con\x20el\x20<b>mismo\x20espejo</b>.\x20¡La\x20distancia\x20no\x20importa!'};function Q(){const hT=hg,e=x(),h0=y();let h1;if(h0)h1=L['celebrated']?'invariance':hT(0x154),L[hT(0x1a1)]=!![];else{if(e)h1='fullBig';else{const [h2,h3]=N(),h4=h2>0.02,h5=h3<L['H']-0.02;h1=h4&&h5?hT(0x153):h4?'missingFeet':'missingHead';}}document['getElementById']('guide-text')[hT(0x189)]=S[h1],T(h0?'excited':e?hT(0x166):'explaining');}function T(e){const hj=hg,h0=document[hj(0x156)](hj(0x13f)),h1=Math[hj(0x181)](L['t']*1.3)>0.96,h2=h1?hj(0x123):hj(0x141),h3=e===hj(0x177)?hj(0x19c):e==='explaining'?hj(0x1b3):hj(0x17b);h0['innerHTML']='\x0a\x20\x20\x20\x20\x20\x20<circle\x20cx=\x2221\x22\x20cy=\x2221\x22\x20r=\x2219\x22\x20fill=\x22#E8B27E\x22\x20stroke=\x22#2C1810\x22\x20stroke-width=\x222\x22/>\x0a\x20\x20\x20\x20\x20\x20<path\x20d=\x22M2\x2016\x20Q21\x20-4\x2040\x2016\x20Q40\x206\x2021\x204\x20Q2\x206\x202\x2016Z\x22\x20fill=\x22#5A3420\x22/>\x0a\x20\x20\x20\x20\x20\x20'[hj(0x119)](h2)['concat'](h3,'\x0a\x20\x20\x20\x20');}document['getElementById'](hg(0x13b))[hg(0x10e)]('input',h0=>{const hE=hg;L['d']=parseFloat(h0[hE(0x13e)]['value']),j();}),document[hg(0x156)](hg(0x196))[hg(0x10e)](hg(0x161),h0=>{const hq=hg;L['H']=parseFloat(h0[hq(0x13e)]['value']),L[hq(0x1ad)]=Math[hq(0x191)](L['mirrorTop'],2.3),j();}),document[hg(0x156)](hg(0x10f))[hg(0x10e)](hg(0x1a6),h0=>{const he=hg;L['showRays']=h0[he(0x13e)][he(0x17e)],E();}),document['getElementById']('chk-image')[hg(0x10e)]('change',h0=>{const t0=hg;L['showImage']=h0[t0(0x13e)]['checked'],E();}),document[hg(0x156)](hg(0x18f))['addEventListener']('change',h0=>{const t1=hg;L[t1(0x173)]=h0['target'][t1(0x17e)],E();}),document['getElementById'](hg(0x15a))[hg(0x10e)]('click',()=>{const t2=hg,e=g();L[t2(0x172)]=e['bottom'],L[t2(0x1ad)]=e['top'],j();}),document[hg(0x156)](hg(0x182))['addEventListener'](hg(0x133),()=>{const t3=hg;L[t3(0x172)]=0x0,L[t3(0x1ad)]=L['H'],j();}),document[hg(0x156)](hg(0x111))['addEventListener'](hg(0x133),()=>{const t4=hg;L['d']=1.2,L['H']=1.6,L[t4(0x172)]=0.35,L[t4(0x1ad)]=1.55,L['celebrated']=![],document[t4(0x156)]('s-d')[t4(0x1af)]=1.2,document[t4(0x156)](t4(0x196))[t4(0x1af)]=1.6,j();});function j(){J(),Q(),E();}function E(){Z(),o();}function q(){L['t']+=0x1/0x3c,E(),requestAnimationFrame(q);}J(),document['getElementById'](hg(0x11a))[hg(0x189)]=S['intro'],T(hg(0x166)),requestAnimationFrame(q);}()));</script>
+<div style="position:fixed;right:6px;bottom:3px;z-index:99999;pointer-events:none;font:11px/1.2 system-ui,sans-serif;color:#fff;opacity:.75;text-shadow:0 0 3px #000,0 0 2px #000">© 2026 Profe Ramiro</div>
+</body>
+</html>

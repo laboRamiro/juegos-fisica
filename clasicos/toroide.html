@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<!-- © 2026 Profe Ramiro (proferamiro.com.ar). Todos los derechos reservados. Prohibido copiar, modificar o volver a publicar sin permiso. -->
+<meta name="author" content="Profe Ramiro">
+<meta name="copyright" content="© 2026 Profe Ramiro">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Toroide – Antiguo Egipto</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;900&family=Cinzel+Decorative:wght@700&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #04050a;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 10px;
+    font-family: 'Cinzel', serif;
+    overflow: hidden;
+  }
+  body::before {
+    content:''; position:fixed; inset:0; z-index:0;
+    background:
+      radial-gradient(ellipse at 20% 30%, rgba(180,130,20,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 70%, rgba(100,60,180,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse at 50% 50%, rgba(10,6,40,1) 0%, rgba(4,5,10,1) 100%);
+  }
+  .page-wrap {
+    position: relative; z-index: 1;
+    display: flex; gap: 28px; align-items: center;
+    flex-wrap: wrap; justify-content: center;
+  }
+  .canvas-frame {
+    position: relative;
+    padding: 18px;
+    background: linear-gradient(135deg, #1a1000 0%, #0d0900 100%);
+    border-radius: 4px;
+  }
+  .canvas-frame::before, .canvas-frame::after {
+    content:''; position:absolute; inset:4px;
+    border: 1px solid rgba(212,175,55,0.25);
+    border-radius: 2px; pointer-events:none;
+  }
+  .canvas-frame::after { inset:8px; border-color:rgba(212,175,55,0.12); }
+  .corner { position:absolute; width:32px; height:32px; }
+  .corner svg { width:100%; height:100%; }
+  .tl { top:4px; left:4px; }
+  .tr { top:4px; right:4px; transform:scaleX(-1); }
+  .bl { bottom:4px; left:4px; transform:scaleY(-1); }
+  .br { bottom:4px; right:4px; transform:scale(-1); }
+  canvas { display:block; border-radius:2px; }
+  .panel {
+    width: 280px;
+    background: linear-gradient(160deg, rgba(26,16,0,0.95) 0%, rgba(12,8,0,0.98) 100%);
+    border: 1px solid rgba(212,175,55,0.3);
+    border-radius: 4px;
+    padding: 24px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .panel::before {
+    content:''; position:absolute; top:0; left:0; right:0; height:3px;
+    background: linear-gradient(90deg, transparent, #d4af37, #ffd700, #d4af37, transparent);
+  }
+  .panel::after {
+    content:''; position:absolute; bottom:0; left:0; right:0; height:3px;
+    background: linear-gradient(90deg, transparent, #d4af37, #ffd700, #d4af37, transparent);
+  }
+  .panel-title {
+    text-align: center;
+    color: #ffd700;
+    font-family: 'Cinzel Decorative', cursive;
+    font-size: .85rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .panel-sub {
+    text-align: center; color: rgba(212,175,55,0.5);
+    font-size: .65rem; letter-spacing: 4px;
+    margin-bottom: 22px; text-transform: uppercase;
+  }
+  .divider {
+    width: 100%; height: 1px;
+    background: linear-gradient(90deg,transparent,rgba(212,175,55,0.4),transparent);
+    margin: 16px 0;
+  }
+  .ctrl { margin-bottom: 20px; }
+  .ctrl-header {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-bottom: 8px;
+  }
+  .ctrl-label {
+    color: rgba(212,175,55,0.9); font-size: .72rem;
+    letter-spacing: 2px; text-transform: uppercase;
+  }
+  .ctrl-value {
+    color: #ffd700; font-size: .9rem; font-weight: 600;
+    font-family: 'Cinzel', serif; min-width: 44px; text-align: right;
+  }
+  input[type=range] {
+    -webkit-appearance: none; width: 100%; height: 4px;
+    background: linear-gradient(90deg, #d4af37, #ffd700);
+    border-radius: 2px; outline: none; cursor: pointer;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 16px; height: 16px;
+    background: radial-gradient(circle, #fff8dc 0%, #ffd700 50%, #b8860b 100%);
+    border-radius: 50%; border: 2px solid #d4af37;
+    box-shadow: 0 0 8px rgba(212,175,55,0.8);
+    cursor: pointer;
+  }
+  .info-row {
+    display: flex; justify-content: space-between;
+    padding: 5px 0; border-bottom: 1px solid rgba(212,175,55,0.1);
+    font-size: .72rem;
+  }
+  .info-row:last-child { border-bottom: none; }
+  .info-row .lbl { color: rgba(212,175,55,0.6); letter-spacing: 1px; text-transform:uppercase; }
+  .info-row .val { color: #ffd700; font-weight: 600; }
+  .formula-block {
+    margin-top: 16px;
+    background: rgba(0,0,0,0.4);
+    border: 1px solid rgba(212,175,55,0.2);
+    border-radius: 3px; padding: 12px 14px;
+    text-align: center;
+  }
+  .formula-block .f-title { color: rgba(212,175,55,0.6); font-size:.62rem; letter-spacing:3px; text-transform:uppercase; margin-bottom:6px; }
+  .formula-block .f-main  { color: #ffd700; font-size:.8rem; font-family:monospace; }
+  .formula-block .f-sub   { color: rgba(212,175,55,0.5); font-size:.62rem; margin-top:4px; font-family:monospace; }
+  .hieroglyph-strip {
+    text-align:center; font-size:1.1rem; letter-spacing:4px;
+    color:rgba(212,175,55,0.35); margin:10px 0 4px;
+  }
+  h1 {
+    font-family: 'Cinzel Decorative', cursive;
+    color: #ffd700;
+    font-size: 1.6rem;
+    letter-spacing: 6px;
+    text-align: center;
+    margin-bottom: 4px;
+    text-shadow: 0 0 30px rgba(212,175,55,0.6), 0 0 60px rgba(212,175,55,0.2);
+  }
+  .subtitle {
+    color: rgba(212,175,55,0.5);
+    font-size: .65rem;
+    letter-spacing: 6px;
+    text-align: center;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+</style>
+</head>
+<body>
+
+<h1>TOROIDE</h1>
+<div class="subtitle">✦ &nbsp; Geometría Sagrada &nbsp; ✦ &nbsp; Antiguo Egipto &nbsp; ✦</div>
+
+<div class="page-wrap">
+
+  
+  <div class="canvas-frame">
+    <div class="corner tl"><svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M2 2 L2 14 L6 14 L6 6 L14 6 L14 2 Z" stroke="#d4af37" stroke-width="1" fill="rgba(212,175,55,0.08)"/>
+      <path d="M8 8 L8 18 L18 8 Z" stroke="#d4af37" stroke-width="0.8" fill="none"/>
+      <circle cx="5" cy="5" r="2" stroke="#d4af37" stroke-width="0.8" fill="rgba(212,175,55,0.2)"/>
+    </svg></div>
+    <div class="corner tr"><svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M2 2 L2 14 L6 14 L6 6 L14 6 L14 2 Z" stroke="#d4af37" stroke-width="1" fill="rgba(212,175,55,0.08)"/>
+      <path d="M8 8 L8 18 L18 8 Z" stroke="#d4af37" stroke-width="0.8" fill="none"/>
+      <circle cx="5" cy="5" r="2" stroke="#d4af37" stroke-width="0.8" fill="rgba(212,175,55,0.2)"/>
+    </svg></div>
+    <div class="corner bl"><svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M2 2 L2 14 L6 14 L6 6 L14 6 L14 2 Z" stroke="#d4af37" stroke-width="1" fill="rgba(212,175,55,0.08)"/>
+      <path d="M8 8 L8 18 L18 8 Z" stroke="#d4af37" stroke-width="0.8" fill="none"/>
+      <circle cx="5" cy="5" r="2" stroke="#d4af37" stroke-width="0.8" fill="rgba(212,175,55,0.2)"/>
+    </svg></div>
+    <div class="corner br"><svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M2 2 L2 14 L6 14 L6 6 L14 6 L14 2 Z" stroke="#d4af37" stroke-width="1" fill="rgba(212,175,55,0.08)"/>
+      <path d="M8 8 L8 18 L18 8 Z" stroke="#d4af37" stroke-width="0.8" fill="none"/>
+      <circle cx="5" cy="5" r="2" stroke="#d4af37" stroke-width="0.8" fill="rgba(212,175,55,0.2)"/>
+    </svg></div>
+
+    <canvas id="c" width="520" height="520"></canvas>
+  </div>
+
+  
+  <div class="panel">
+    <div class="panel-title">⊕ Variables</div>
+    <div class="panel-sub">☥ &nbsp; Controla el Toroide &nbsp; ☥</div>
+
+    <div class="ctrl">
+      <div class="ctrl-header">
+        <span class="ctrl-label">Radio Mayor (R)</span>
+        <span class="ctrl-value" id="v-R">120</span>
+      </div>
+      <input type="range" id="sl-R" min="50" max="170" step="1" value="120">
+    </div>
+
+    <div class="ctrl">
+      <div class="ctrl-header">
+        <span class="ctrl-label">Radio Menor (r)</span>
+        <span class="ctrl-value" id="v-r">42</span>
+      </div>
+      <input type="range" id="sl-r" min="8" max="90" step="1" value="42">
+    </div>
+
+    <div class="ctrl">
+      <div class="ctrl-header">
+        <span class="ctrl-label">Velocidad ω</span>
+        <span class="ctrl-value" id="v-w">1.0</span>
+      </div>
+      <input type="range" id="sl-w" min="0" max="40" step="1" value="10">
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="info-row"><span class="lbl">Volumen</span><span class="val" id="i-vol">—</span></div>
+    <div class="info-row"><span class="lbl">Área Superficie</span><span class="val" id="i-area">—</span></div>
+    <div class="info-row"><span class="lbl">R / r</span><span class="val" id="i-ratio">—</span></div>
+
+    <div class="formula-block">
+      <div class="f-title">⊕ Ecuación Paramétrica</div>
+      <div class="f-main">x = (R + r·cos v)·cos u</div>
+      <div class="f-main">y = (R + r·cos v)·sin u</div>
+      <div class="f-main">z = r · sin v</div>
+      <div class="f-sub">u, v ∈ [0, 2π]</div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="hieroglyph-strip">𓂀 𓆣 𓋹 𓊖 𓂋 𓆑 𓅓</div>
+    <div class="formula-block" style="margin-top:10px">
+      <div class="f-title">⊕ Fórmulas</div>
+      <div class="f-main">V = 2π²Rr²</div>
+      <div class="f-main" style="margin-top:4px">A = 4π²Rr</div>
+    </div>
+  </div>
+
+</div>
+
+<script>const b=p;(function(O,c){const o=p,A=O();while(!![]){try{const T=parseInt(o(0x142))/0x1+parseInt(o(0x17d))/0x2+parseInt(o(0x147))/0x3*(parseInt(o(0x15a))/0x4)+-parseInt(o(0x190))/0x5+-parseInt(o(0x154))/0x6*(-parseInt(o(0x153))/0x7)+parseInt(o(0x152))/0x8*(-parseInt(o(0x174))/0x9)+-parseInt(o(0x171))/0xa;if(T===c)break;else A['push'](A['shift']());}catch(L){A['push'](A['shift']());}}}(G,0x5df49));const cv=document['getElementById']('c'),ctx=cv[b(0x163)]('2d'),W=cv['width'],H=cv['height'],CX=W/0x2,CY=H/0x2;let R=0x78,r=0x2a,omega=0x1,vOffset=0x0;const angleX=0.52,angleZ=0x0,SEG_U=0x40,SEG_V=0x20;document[b(0x141)](b(0x150))['addEventListener'](b(0x187),O=>{const n=b;R=+O[n(0x170)]['value'],document['getElementById'](n(0x177))['textContent']=R,updateInfo();}),document[b(0x141)]('sl-r')[b(0x180)](b(0x187),O=>{const X=b;r=+O[X(0x170)][X(0x186)],document[X(0x141)](X(0x18f))[X(0x184)]=r,updateInfo();}),document[b(0x141)](b(0x159))[b(0x180)](b(0x187),O=>{const z=b;omega=+O[z(0x170)]['value']/0xa,document[z(0x141)](z(0x189))[z(0x184)]=omega[z(0x16f)](0x1);});function updateInfo(){const D=b,O=0x2*Math['PI']*Math['PI']*R*r*r,c=0x4*Math['PI']*Math['PI']*R*r;document['getElementById'](D(0x179))['textContent']=Math['round'](O)['toLocaleString'](D(0x176))+'\x20u³',document['getElementById'](D(0x149))[D(0x184)]=Math[D(0x14b)](c)['toLocaleString'](D(0x176))+D(0x181),document['getElementById'](D(0x167))[D(0x184)]=(R/r)[D(0x16f)](0x2);}updateInfo();function rotX(O,A){const m=b,T=Math[m(0x166)](A),L=Math[m(0x14a)](A);return[O[0x0],O[0x1]*T-O[0x2]*L,O[0x1]*L+O[0x2]*T];}function rotZ(O,A){const J=b,T=Math['cos'](A),L=Math[J(0x14a)](A);return[O[0x0]*T-O[0x1]*L,O[0x0]*L+O[0x1]*T,O[0x2]];}function project(O){const y=b,c=Math['PI']/0x4,A=0.5;return[CX+O[0x0]+O[0x2]*Math['cos'](c)*A,CY-O[0x1]-O[0x2]*Math[y(0x14a)](c)*A,O[0x2]];}function drawBackground(){const E=b,O=ctx[E(0x15e)](CX,CY,0x0,CX,CY,W*0.75);O['addColorStop'](0x0,'rgba(30,18,2,1)'),O['addColorStop'](0.5,'rgba(12,8,2,1)'),O['addColorStop'](0x1,'rgba(4,3,8,1)'),ctx[E(0x144)]=O,ctx[E(0x185)](0x0,0x0,W,H),ctx[E(0x144)]='rgba(255,248,200,0.6)';const c=[[0x2d,0x1e],[0x78,0x12],[0xd2,0x2d],[0x154,0x16],[0x1ae,0x26],[0x1ea,0xf],[0x3c,0x5a],[0x9b,0x46],[0x118,0x50],[0x186,0x37],[0x1e0,0x52],[0x1e,0x96],[0x64,0x82],[0x1f4,0x8c],[0x1cc,0xc8],[0x1fe,0x12c],[0x28,0x15e],[0x50,0x1a4],[0x1f4,0x1a4],[0xf,0x104],[0x1f9,0x104]];c['forEach'](([L,e])=>{const I=E;ctx[I(0x173)]=0.3+Math['sin'](L*0.4+e*0.3+Date[I(0x188)]()*0.0008)*0.4,ctx['fillRect'](L,e,0x1,0x1);}),ctx['globalAlpha']=0x1,ctx[E(0x144)]=E(0x178),ctx[E(0x145)](),ctx['moveTo'](-0xa,H),ctx['lineTo'](0x6e,H-0x5a),ctx['lineTo'](0xe6,H),ctx[E(0x161)](),ctx['fill'](),ctx[E(0x145)](),ctx['moveTo'](0xb4,H),ctx[E(0x160)](0x140,H-0x73),ctx[E(0x160)](0x1cc,H),ctx[E(0x161)](),ctx[E(0x183)](),ctx[E(0x145)](),ctx[E(0x15b)](0x190,H),ctx['lineTo'](0x208,H-0x50),ctx['lineTo'](W+0xa,H),ctx['closePath'](),ctx[E(0x183)](),ctx[E(0x18a)]='rgba(212,175,55,0.15)',ctx[E(0x168)]=0x1,[[-0xa,H,0x6e,H-0x5a,0xe6,H],[0xb4,H,0x140,H-0x73,0x1cc,H],[0x190,H,0x208,H-0x50,W+0xa,H]][E(0x18c)](L=>{const g=E;ctx['beginPath'](),ctx['moveTo'](L[0x0],L[0x1]),ctx[g(0x160)](L[0x2],L[0x3]),ctx[g(0x160)](L[0x4],L[0x5]),ctx['closePath'](),ctx['stroke']();}),ctx[E(0x18a)]='rgba(212,175,55,0.08)',ctx[E(0x168)]=0.8,ctx['setLineDash']([0x4,0x6]),[[0x6e,H-0x5a,0x6e,H],[0x140,H-0x73,0x140,H],[0x208,H-0x50,0x208,H]]['forEach'](([L,e,d,B])=>{const Q=E;ctx['beginPath'](),ctx[Q(0x15b)](L,e),ctx['lineTo'](d,B),ctx[Q(0x17c)]();}),ctx[E(0x157)]([]);const A=ctx[E(0x182)](0x0,H-0x1e,0x0,H);A[E(0x18b)](0x0,E(0x162)),A[E(0x18b)](0x1,E(0x151)),ctx['fillStyle']=A,ctx[E(0x185)](0x0,H-0x1e,W,0x1e);const T=ctx[E(0x15e)](CX,CY,0x0,CX,CY,0xb4);T[E(0x18b)](0x0,E(0x14c)[E(0x143)](0.06+Math[E(0x14a)](Date[E(0x188)]()*0.0015)*0.02,')')),T[E(0x18b)](0x1,'rgba(0,0,0,0)'),ctx[E(0x144)]=T,ctx[E(0x185)](0x0,0x0,W,H);}function p(O,c){O=O-0x13f;const A=G();let T=A[O];if(p['ddaesl']===undefined){var H=function(d){const B='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=';let F='',w='';for(let C=0x0,i,Z,x=0x0;Z=d['charAt'](x++);~Z&&(i=C%0x4?i*0x40+Z:Z,C++%0x4)?F+=String['fromCharCode'](0xff&i>>(-0x2*C&0x6)):0x0){Z=B['indexOf'](Z);}for(let a=0x0,M=F['length'];a<M;a++){w+='%'+('00'+F['charCodeAt'](a)['toString'](0x10))['slice'](-0x2);}return decodeURIComponent(w);};p['EmRmZu']=H,p['edmsXQ']={},p['ddaesl']=!![];}const L=A[0x0];p['hpMogt']!==L&&(p['edmsXQ']={},p['hpMogt']=L);const e=p['edmsXQ'][O];return e===undefined?(T=p['EmRmZu'](T),p['edmsXQ'][O]=T):T=e,T;}function drawBorder(){const q=b,O=0xe;ctx[q(0x18a)]=q(0x191),ctx[q(0x168)]=1.2,ctx[q(0x175)](O,O,W-0x2*O,H-0x2*O),ctx['strokeStyle']='rgba(212,175,55,0.18)',ctx[q(0x168)]=0.8,ctx[q(0x175)](O+0x6,O+0x6,W-0x2*(O+0x6),H-0x2*(O+0x6));const c=[[O+0x4,O+0x4],[W-O-0x4,O+0x4],[O+0x4,H-O-0x4],[W-O-0x4,H-O-0x4]];c['forEach'](([A,T])=>{const G0=q;ctx[G0(0x18a)]='rgba(212,175,55,0.55)',ctx['lineWidth']=1.2,ctx[G0(0x145)](),ctx[G0(0x172)](A,T,0x5,0x0,Math['PI']*0x2),ctx[G0(0x17c)](),ctx[G0(0x145)](),ctx['moveTo'](A-0xa,T),ctx[G0(0x160)](A+0xa,T),ctx[G0(0x17c)](),ctx['beginPath'](),ctx[G0(0x15b)](A,T-0xa),ctx['lineTo'](A,T+0xa),ctx['stroke']();}),ctx['fillStyle']=q(0x156);for(let A=O+0x14;A<W-O-0x14;A+=0x16){ctx['beginPath'](),ctx[q(0x172)](A,O+0x3,1.5,0x0,Math['PI']*0x2),ctx['fill'](),ctx[q(0x145)](),ctx['arc'](A,H-O-0x3,1.5,0x0,Math['PI']*0x2),ctx['fill']();}for(let T=O+0x14;T<H-O-0x14;T+=0x16){ctx[q(0x145)](),ctx[q(0x172)](O+0x3,T,1.5,0x0,Math['PI']*0x2),ctx[q(0x183)](),ctx['beginPath'](),ctx[q(0x172)](W-O-0x3,T,1.5,0x0,Math['PI']*0x2),ctx['fill']();}}function drawTorus(){const G1=b,O=[];for(let A=0x0;A<=SEG_U;A++){const T=A/SEG_U*Math['PI']*0x2,L=[];for(let e=0x0;e<=SEG_V;e++){const d=e/SEG_V*Math['PI']*0x2+vOffset;let B=[(R+r*Math[G1(0x166)](d))*Math[G1(0x166)](T),(R+r*Math[G1(0x166)](d))*Math['sin'](T),r*Math[G1(0x14a)](d)];B=rotX(B,angleX),B=rotZ(B,angleZ),L[G1(0x16b)](project(B));}O['push'](L);}const c=[];for(let F=0x0;F<SEG_U;F++){for(let w=0x0;w<SEG_V;w++){const C=O[F][w],i=O[F+0x1][w],Z=O[F+0x1][w+0x1],x=O[F][w+0x1],a=(C[0x2]+i[0x2]+Z[0x2]+x[0x2])/0x4;c['push']({'p0':C,'p1':i,'p2':Z,'p3':x,'avgZ':a,'ui':F,'vi':w});}}c['sort']((M,P)=>M[G1(0x17f)]-P[G1(0x17f)]),c[G1(0x18c)](({p0:M,p1:P,p2:l,p3:s,avgZ:k,vi:h})=>{const G2=G1,U=Math[G2(0x169)](0x0,Math[G2(0x17e)](0x1,(k+0xc8)/0x190)),V=0.04+U*0.12,f=h/SEG_V*Math['PI']*0x2,j=Math['cos'](f)*0.5+0.5,N=Math[G2(0x14e)](0x96+j*0x50),Y=Math['floor'](0x64+j*0x3c),S=Math['floor'](0x0+j*0x14);ctx['fillStyle']=G2(0x16e)['concat'](N,',')['concat'](Y,',')[G2(0x143)](S,',')['concat'](V,')'),ctx[G2(0x145)](),ctx[G2(0x15b)](M[0x0],M[0x1]),ctx['lineTo'](P[0x0],P[0x1]),ctx['lineTo'](l[0x0],l[0x1]),ctx['lineTo'](s[0x0],s[0x1]),ctx[G2(0x161)](),ctx[G2(0x183)]();});for(let M=0x0;M<SEG_U;M+=0x4){const P=O[M];ctx['beginPath']();for(let k=0x0;k<=SEG_V;k++){const h=P[k];k===0x0?ctx[G1(0x15b)](h[0x0],h[0x1]):ctx[G1(0x160)](h[0x0],h[0x1]);}ctx['closePath']();const l=P['reduce']((U,V)=>U+V[0x2],0x0)/P['length'],s=Math[G1(0x169)](0x0,Math[G1(0x17e)](0x1,(l+0xc8)/0x190));ctx[G1(0x18a)]='rgba(212,175,55,'[G1(0x143)](0.08+s*0.55,')'),ctx[G1(0x168)]=0.6+s*0.8,ctx[G1(0x17c)]();}for(let U=0x0;U<SEG_V;U+=0x2){ctx[G1(0x145)]();for(let j=0x0;j<=SEG_U;j++){const N=O[j][U];j===0x0?ctx['moveTo'](N[0x0],N[0x1]):ctx['lineTo'](N[0x0],N[0x1]);}ctx['closePath']();const V=O['reduce']((Y,S)=>Y+S[U][0x2],0x0)/O[G1(0x193)],f=Math[G1(0x169)](0x0,Math[G1(0x17e)](0x1,(V+0xc8)/0x190));ctx['strokeStyle']=G1(0x15d)[G1(0x143)](0.06+f*0.45,')'),ctx[G1(0x168)]=0.5+f*0.7,ctx[G1(0x17c)]();}for(let Y=0x0;Y<SEG_U;Y+=0x2){for(let S=0x0;S<SEG_V;S+=0x2){const t=O[Y][S];if(t[0x2]>0x82){const K=(t[0x2]-0x82)/0x64;ctx[G1(0x144)]='rgba(255,248,180,'[G1(0x143)](Math['min'](0.9,K*0.7),')'),ctx[G1(0x145)](),ctx['arc'](t[0x0],t[0x1],0.9,0x0,Math['PI']*0x2),ctx['fill']();}}}}function drawTitle(){const G3=b,O=CX,c=0x34,A=0xd2,T=0x22,L=ctx['createRadialGradient'](O,c,0x0,O,c,A*0.7);L['addColorStop'](0x0,'rgba(212,175,55,0.10)'),L[G3(0x18b)](0x1,G3(0x151)),ctx['fillStyle']=L,ctx[G3(0x185)](O-A,c-T-0xa,A*0x2,(T+0xa)*0x2),ctx[G3(0x146)](),ctx['translate'](O,c),ctx['strokeStyle']=G3(0x148)['concat'](0.7+Math[G3(0x14a)](Date[G3(0x188)]()*0.002)*0.2,')'),ctx['lineWidth']=0x2,ctx[G3(0x145)](),ctx[G3(0x15b)](-A/0x2,-T/0x2),ctx[G3(0x160)](A/0x2,-T/0x2),ctx[G3(0x15c)](A/0x2+T/0x2,-T/0x2,A/0x2+T/0x2,0x0,T/0x2),ctx[G3(0x15c)](A/0x2+T/0x2,T/0x2,A/0x2,T/0x2,T/0x2),ctx[G3(0x160)](-A/0x2,T/0x2),ctx['arcTo'](-A/0x2-T/0x2,T/0x2,-A/0x2-T/0x2,0x0,T/0x2),ctx[G3(0x15c)](-A/0x2-T/0x2,-T/0x2,-A/0x2,-T/0x2,T/0x2),ctx[G3(0x161)](),ctx[G3(0x17c)](),ctx[G3(0x144)]='rgba(10,6,2,0.75)',ctx[G3(0x183)](),ctx['strokeStyle']=G3(0x16c),ctx['lineWidth']=0.8,ctx['beginPath']();const e=A/0x2-0x5,d=T/0x2-0x5;ctx[G3(0x15b)](-e,-d),ctx['lineTo'](e,-d),ctx['arcTo'](e+d,-d,e+d,0x0,d),ctx['arcTo'](e+d,d,e,d,d),ctx[G3(0x160)](-e,d),ctx['arcTo'](-e-d,d,-e-d,0x0,d),ctx[G3(0x15c)](-e-d,-d,-e,-d,d),ctx[G3(0x161)](),ctx[G3(0x17c)](),ctx['strokeStyle']=G3(0x17b),ctx[G3(0x168)]=2.5,ctx['beginPath'](),ctx['moveTo'](-A/0x2-T/0x2-0x2,-T/0x2+0x4),ctx[G3(0x160)](-A/0x2-T/0x2-0x2,T/0x2-0x4),ctx[G3(0x17c)](),ctx[G3(0x145)](),ctx[G3(0x15b)](A/0x2+T/0x2+0x2,-T/0x2+0x4),ctx['lineTo'](A/0x2+T/0x2+0x2,T/0x2-0x4),ctx[G3(0x17c)]();const B=0.85+Math['sin'](Date[G3(0x188)]()*0.0018)*0.15;ctx['font']=G3(0x15f),ctx[G3(0x16d)]=G3(0x14d),ctx[G3(0x18e)]=G3(0x158),ctx[G3(0x144)]=G3(0x140),ctx['fillText'](G3(0x18d),0x2,0x2);const F=ctx[G3(0x182)](-0x50,-0xa,0x50,0xa);F['addColorStop'](0x0,G3(0x155)[G3(0x143)](B,')')),F[G3(0x18b)](0.3,'rgba(255,220,80,'[G3(0x143)](B,')')),F['addColorStop'](0.5,G3(0x13f)['concat'](B,')')),F['addColorStop'](0.7,'rgba(255,210,60,'['concat'](B,')')),F['addColorStop'](0x1,'rgba(180,130,20,'['concat'](B,')')),ctx[G3(0x144)]=F,ctx[G3(0x16a)]('TOROIDE',0x0,0x0),ctx['fillStyle']=G3(0x148)['concat'](0.5+Math['sin'](Date[G3(0x188)]()*0.003)*0.3,')'),[[-0x44,0x0],[-0x38,0x0],[0x38,0x0],[0x44,0x0]]['forEach'](([w,C])=>{const G4=G3;ctx[G4(0x145)](),ctx['arc'](w,C,0x2,0x0,Math['PI']*0x2),ctx['fill']();}),ctx[G3(0x18a)]=G3(0x17a),ctx['lineWidth']=0x1,[[-0x5a,0x0],[0x5a,0x0]]['forEach'](([w,C])=>{const G5=G3;ctx[G5(0x145)](),ctx[G5(0x172)](w,C-0x4,0x4,0x0,Math['PI']*0x2),ctx['stroke'](),ctx[G5(0x145)](),ctx[G5(0x15b)](w,C),ctx['lineTo'](w,C+0x8),ctx['stroke'](),ctx[G5(0x145)](),ctx[G5(0x15b)](w-0x5,C+0x2),ctx[G5(0x160)](w+0x5,C+0x2),ctx['stroke']();}),ctx[G3(0x192)]();}function drawCenterGlow(){const G6=b,O=ctx['createRadialGradient'](CX,CY,0x0,CX,CY,R*0.55);O[G6(0x18b)](0x0,G6(0x164)['concat'](0.04+Math[G6(0x14a)](Date[G6(0x188)]()*0.002)*0.02,')')),O[G6(0x18b)](0.5,G6(0x14f)),O[G6(0x18b)](0x1,'rgba(0,0,0,0)'),ctx[G6(0x144)]=O,ctx[G6(0x145)](),ctx['arc'](CX,CY,R*0.55,0x0,Math['PI']*0x2),ctx[G6(0x183)]();}let lastTime=0x0;function G(){const G8=['y2XVC2vqyxrO','CMDIysGXndaSotaSmtaSmc4XmIK','z2v0q29UDgv4Da','CMDIysGYntuSmJaWlduWla','y2XLyxjszwn0','y29Z','As1YyxrPBW','BgLUzvDPzhrO','Bwf4','zMLSBfrLEhq','ChvZAa','CMDIysGYntuSmJe1ldaSmc4YnsK','Dgv4DefSAwDU','CMDIysG','Dg9gAxHLza','DgfYz2v0','nZaWnJa3me9mBwzevW','yxjJ','z2XVyMfSqwXWAge','otK1ode0wNflDfDH','C3rYB2TLuMvJDa','zxmTqvi','DI1s','CMDIysGYmcWXmIWYldaUoduP','As12B2W','CMDIysGYmtiSmtC1ldu1ldaUncK','CMDIysGYmtiSmtC1ldu1ldaUnIK','C3rYB2TL','mtuXnda4nNjyB1npqW','BwLU','yxzNwG','ywrKrxzLBNrmAxn0zw5LCG','ihxcSG','y3jLyxrLtgLUzwfYr3jHzgLLBNq','zMLSBa','Dgv4DenVBNrLBNq','zMLSBfjLy3q','DMfSDwu','Aw5WDxq','BM93','DI13','C3rYB2TLu3r5Bgu','ywrKq29SB3jtDg9W','zM9YrwfJAa','ve9st0Lerq','Dgv4DejHC2vSAw5L','DI1Y','nZGYmdyWt1PdCwDP','CMDIysGYmtiSmtC1ldu1ldaUnduP','CMvZDg9Yzq','BgvUz3rO','CMDIysGYntuSmJq4lde2mcW','CMDIysG4mcW1mcWWldaUocK','z2v0rwXLBwvUDej5swq','nti2mdC1D2vOBe1U','y29Uy2f0','zMLSBfn0EwXL','yMvNAw5qyxrO','C2f2zq','mty3ne9cv3LLzW','CMDIysGYmtiSmtC1ldu1la','As1HCMvH','C2LU','CM91BMq','CMDIysGYmtiSmtuWldiWla','y2vUDgvY','zMXVB3i','CMDIysGXodaSmtiWldeWldaUmde1kq','C2WTuG','CMDIysGWldaSmcWWkq','oejdC0fTtG','mtrbz3DcBhK','mtq2mJi2rMTMwK1u','CMDIysGXodaSmtmWldiWla','CMDIysGYmtiSmtC1ldu1ldaUmIK','C2v0tgLUzurHC2G','BwLKzgXL','C2WTDW','mtq4yNf0Dw92','Bw92zvrV','yxjJvg8','CMDIysGYntuSmJeWldyWla','y3jLyxrLuMfKAwfSr3jHzgLLBNq','yM9SzcaYmNb4icjdAw56zwWGrgvJB3jHDgL2zsiSicjdAw56zwWIlcbZzxjPzG','BgLUzvrV'];G=function(){return G8;};return G();}function loop(O){const G7=b,c=Math[G7(0x17e)]((O-lastTime)/0x3e8,0.05);lastTime=O,vOffset+=omega*0.028,ctx[G7(0x165)](0x0,0x0,W,H),drawBackground(),drawCenterGlow(),drawTorus(),drawTitle(),drawBorder(),requestAnimationFrame(loop);}requestAnimationFrame(loop);</script>
+<div style="position:fixed;right:6px;bottom:3px;z-index:99999;pointer-events:none;font:11px/1.2 system-ui,sans-serif;color:#fff;opacity:.75;text-shadow:0 0 3px #000,0 0 2px #000">© 2026 Profe Ramiro</div>
+</body>
+</html>
